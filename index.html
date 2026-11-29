@@ -2320,6 +2320,21 @@ async function searchInboxUsers(){
 const DM_VIDEO_MAX_BYTES=50*1024*1024;
 const DM_VIDEO_MIMES=new Set(['video/mp4','video/quicktime','video/webm','video/3gpp','video/x-m4v','video/3gpp2']);
 const DM_VIDEO_EXT_MIME={mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm','3gp':'video/3gpp',m4v:'video/x-m4v','3g2':'video/3gpp2'};
+const dmVideoMetadataCache=new WeakMap();
+async function verifyDmGalleryVideoMetadata(file){
+ if(dmVideoMetadataCache.has(file))return dmVideoMetadataCache.get(file);
+ const check=new Promise((resolve,reject)=>{
+  let settled=false;let objectUrl=null;const probe=document.createElement('video');
+  const cleanup=()=>{probe.onloadedmetadata=null;probe.onerror=null;probe.removeAttribute('src');try{probe.load();}catch(_){}if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}};
+  const finish=(ok,message)=>{if(settled)return;settled=true;clearTimeout(timer);cleanup();if(ok)resolve();else reject(new Error(message));};
+  const timer=setTimeout(()=>finish(false,'نەتوانرا زانیاریی ڤیدیۆکە بخوێندرێتەوە؛ تکایە فایلێکی ڤیدیۆیی تر هەڵبژێرە.'),12000);
+  probe.preload='metadata';probe.muted=true;probe.playsInline=true;
+  probe.onloadedmetadata=()=>finish(Number.isFinite(probe.videoWidth)&&probe.videoWidth>0&&Number.isFinite(probe.videoHeight)&&probe.videoHeight>0,'فایلەکە Track ـی ڤیدیۆیی دروستی نییە.');
+  probe.onerror=()=>finish(false,'وێبگەڕ نەتوانی Track ـی ڤیدیۆیی فایلەکە پشتڕاست بکاتەوە.');
+  try{objectUrl=URL.createObjectURL(file);probe.src=objectUrl;probe.load();}catch(e){finish(false,'پشکنینی ناوەڕۆکی ڤیدیۆ سەرکەوتوو نەبوو.');}
+ });
+ dmVideoMetadataCache.set(file,check);check.catch(()=>dmVideoMetadataCache.delete(file));return check;
+}
 async function validateDmGalleryVideo(file){
  if(!file||!Number.isFinite(file.size)||file.size<1)throw new Error('فایلی ڤیدیۆکە بەتاڵە.');
  if(file.size>DM_VIDEO_MAX_BYTES)throw new Error('قەبارەی ڤیدیۆ نابێت لە 50MB زیاتر بێت.');
@@ -2329,6 +2344,7 @@ async function validateDmGalleryVideo(file){
  const isWebm=ext==='webm'&&bytes.length>=4&&bytes[0]===0x1a&&bytes[1]===0x45&&bytes[2]===0xdf&&bytes[3]===0xa3;
  const isIsoBmff=ext!=='webm'&&bytes.length>=8&&String.fromCharCode(bytes[4],bytes[5],bytes[6],bytes[7])==='ftyp';
  if(!isWebm&&!isIsoBmff)throw new Error('ناوەڕۆکی فایل وەک ڤیدیۆی پشتگیریکراو ناسرایەوە نییە.');
+ await verifyDmGalleryVideoMetadata(file);
  return {ext,mime};
 }
 function makeDmUploadId(){
