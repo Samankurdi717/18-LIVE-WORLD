@@ -2357,7 +2357,7 @@ function makeDmUploadId(){
  return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
 }
 function formatDmGallerySize(bytes){return (bytes/(1024*1024)).toFixed(2)+' MiB';}
-function clearDmGalleryVideo(){if(dmSendInProgress)return;const picker=document.getElementById('dmVideoFile');if(picker)picker.value='';const selection=document.getElementById('dmVideoSelection');if(selection){selection.replaceChildren();selection.hidden=true;}}
+function clearDmGalleryVideo(force=false){if(dmSendInProgress&&!force)return;const picker=document.getElementById('dmVideoFile');if(picker)picker.value='';const selection=document.getElementById('dmVideoSelection');if(selection){selection.replaceChildren();selection.hidden=true;}}
 function showDmGallerySelection(file){const selection=document.getElementById('dmVideoSelection');if(!selection)return;const name=document.createElement('span');name.className='dm-selected-name';name.textContent='🎬 '+file.name+' · '+formatDmGallerySize(file.size);const clear=document.createElement('button');clear.type='button';clear.className='dark';clear.textContent='×';clear.setAttribute('aria-label','لابردنی ڤیدیۆی هەڵبژێردراو');clear.addEventListener('click',()=>{clearDmGalleryVideo();dmStatus('ڤیدیۆ لابرا.');});selection.replaceChildren(name,clear);selection.hidden=false;}
 const dmVideoPicker=document.getElementById('dmVideoFile');
 if(dmVideoPicker){dmVideoPicker.addEventListener('change',async()=>{const file=dmVideoPicker.files&&dmVideoPicker.files[0];if(!file){clearDmGalleryVideo();dmStatus('');return;}try{await validateDmGalleryVideo(file);pendingSharedVideoId=null;showDmGallerySelection(file);dmStatus('ڤیدیۆ هەڵبژێردرا و پشکنین کرا؛ ئامادەی ناردنە.');}catch(e){clearDmGalleryVideo();dmStatus(String(e.message||e));}});}
@@ -2477,7 +2477,7 @@ async function sendDirectMessage(event){
  if(file&&videoId){dmStatus('تکایە تەنها یەک ڤیدیۆ لە هەر نامەیەکدا بنێرە.');return;}
  const button=document.getElementById('dmSendButton');
  const attach=document.querySelector('.dm-attach');
- dmSendInProgress=true;button.disabled=true;if(attach)attach.disabled=true;
+ dmSendInProgress=true;button.disabled=true;if(attach)attach.disabled=true;picker.disabled=true;const selectedClear=document.querySelector('#dmVideoSelection button');if(selectedClear)selectedClear.disabled=true;
  let uploadedPath=null;
  try{
   const payload={sender_id:authUserId,recipient_id:recipientId,content:textValue||null,video_id:videoId||null,media_path:null,media_mime_type:null,media_size_bytes:null};
@@ -2497,7 +2497,7 @@ async function sendDirectMessage(event){
   if(!currentUser||currentUser.id!==authUserId)throw new Error('هەژمارەکەت لە کاتی ناردندا گۆڕاوە؛ پەیام نەنێردرا.');
   const {error}=await db.from('dm_messages').insert(payload);if(error)throw error;
   if(textInput.value.trim()===textValue)textInput.value='';
-  if(file&&picker.files&&picker.files[0]===file)clearDmGalleryVideo();
+  if(file&&picker.files&&picker.files[0]===file)clearDmGalleryVideo(true);
   if(videoId&&pendingSharedVideoId===videoId)pendingSharedVideoId=null;
   dmStatus('نامەکەت بە سەرکەوتوویی نێردرا.');
   if(currentUser?.id===authUserId&&activeDmUser===recipientId)await loadDmMessages();
@@ -2508,6 +2508,8 @@ async function sendDirectMessage(event){
   dmStatus('ناردنی نامە سەرکەوتوو نەبوو: '+String(e.message||e)+(cleanupFailed?' — فایلە تایبەتییە بارکراوەکە نەسڕایەوە و پێویستی بە پاککردنەوەی Storage هەیە.':''));
  }finally{
   dmSendInProgress=false;
+  picker.disabled=false;
+  if(activeDmUser!==recipientId)clearDmGalleryVideo(true);
   button.disabled=!(currentUser&&activeDmUser);
   if(attach)attach.disabled=!(currentUser&&activeDmUser);
  }
