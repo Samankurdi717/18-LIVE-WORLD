@@ -2290,14 +2290,20 @@ async function loadVideos(){
  
 // PRIVATE DIRECT MESSAGES + PHONE GALLERY VIDEO SHARING
 function dmStatus(message){const el=document.getElementById('inboxStatus');if(el)el.textContent=message||'';}
+let inboxBadgeRequestVersion=0;
 async function refreshInboxUnreadBadge(){
  const badge=document.getElementById('navInboxBadge');if(!badge)return;
- if(!currentUser||!db){badge.hidden=true;badge.textContent='';return;}
+ const requestVersion=++inboxBadgeRequestVersion;
+ const userId=currentUser?.id||null;
+ if(!userId||!db){badge.hidden=true;badge.textContent='';return;}
  try{
-  const {count,error}=await db.from('dm_messages').select('id',{count:'exact',head:true}).eq('recipient_id',currentUser.id).is('read_at',null);
+  const {count,error}=await db.from('dm_messages').select('id',{count:'exact',head:true}).eq('recipient_id',userId).is('read_at',null);
+  if(requestVersion!==inboxBadgeRequestVersion||currentUser?.id!==userId)return;
   if(error)throw error;
   const unread=Number(count||0);badge.textContent=unread>99?'99+':String(unread);badge.hidden=unread<1;
- }catch(e){console.warn('KURD HALO Inbox unread badge:',e.message||e);}
+ }catch(e){
+  if(requestVersion===inboxBadgeRequestVersion&&currentUser?.id===userId)console.warn('KURD HALO Inbox unread badge:',e.message||e);
+ }
 }
 let inboxSearchVersion=0;
 async function searchInboxUsers(){
