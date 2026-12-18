@@ -3126,6 +3126,8 @@ async function leaveCall(){
   setHaloPkHostStage(false);
   const pkPanel=document.getElementById("haloPkScoreboard");if(pkPanel)pkPanel.style.display="none";
   await cleanupHaloHostGuestManager();
+  await cleanupHaloLiveChat();
+  const hostChat=document.getElementById("haloHostLiveChat");if(hostChat)hostChat.remove();
   await cleanupHaloLivePresence();
   const hostViewerCount=document.getElementById("haloHostViewerCount");if(hostViewerCount)hostViewerCount.remove();
   if(haloLiveSessionId&&currentUser){const {error:liveEndError}=await db.from("live_sessions").update({status:"ended",ended_at:new Date().toISOString()}).eq("id",haloLiveSessionId).eq("user_id",currentUser.id);if(liveEndError)console.warn("Could not close live session:",liveEndError.message);haloLiveSessionId=null;}
