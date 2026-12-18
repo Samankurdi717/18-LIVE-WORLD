@@ -814,6 +814,18 @@ body.auth-required .bottom-nav{display:none!important}
  #haloLiveViewer .halo-live-chat>div:last-child button{font-size:18px!important;padding:3px 6px!important}
  #haloPkPanel{max-height:48vh!important;overflow-y:auto!important}
 }
+
+/* Host live chat sits directly under camera and microphone controls */
+@media(max-width:700px){
+ #liveHub[open] .halo-live-chat{
+  position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;
+  width:auto!important;max-height:235px!important;min-height:150px!important;
+  margin:8px 8px 14px!important;padding:9px!important;z-index:12!important;
+  background:rgba(8,9,20,.94)!important;border:1px solid #ffffff2a!important;border-radius:14px!important;
+ }
+ #liveHub[open] .halo-live-chat>div:nth-of-type(2){max-height:95px!important;min-height:45px!important;overflow-y:auto!important}
+ #liveHub[open] .halo-live-chat form input{min-height:38px!important}
+}
 </style>
 
 <script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation='https://cdn.jsdelivr.net/npm/meshoptimizer/meshopt_decoder.js';</script>
@@ -2611,7 +2623,7 @@ async function setupHaloLivePresence(sessionId,display){
 async function cleanupHaloLivePresence(){
  if(haloLivePresenceChannel){try{await db.removeChannel(haloLivePresenceChannel);}catch(_){}haloLivePresenceChannel=null;}
 }
-async function setupHaloLiveChat(channel,card,stage,status){
+async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
  if(!card||!currentUser)return;
  const {data:session,error:sessionError}=await db.from("live_sessions").select("id,user_id").eq("channel",channel).eq("status","live").order("started_at",{ascending:false}).limit(1).maybeSingle();
  if(sessionError||!session){status.textContent=sessionError?"هەڵەی چاتی لایڤ: "+sessionError.message:"دانەی لایڤ نەدۆزرایەوە.";return;}
@@ -2859,6 +2871,7 @@ async function joinCall(){
   let hostViewerCount=document.getElementById("haloHostViewerCount");
   if(!hostViewerCount){hostViewerCount=document.createElement("span");hostViewerCount.id="haloHostViewerCount";hostViewerCount.style.cssText="display:inline-block;margin:0 8px;color:#f5c96a;font-weight:bold;";document.getElementById("status").insertAdjacentElement("afterend",hostViewerCount);}
   await setupHaloLivePresence(liveRow.id,hostViewerCount);
+   await setupHaloLiveChat(channel,document.getElementById("liveHub"),document.querySelector("#liveHub .live-stage"),document.getElementById("status"),true);
   await setupHaloHostGuestManager(liveRow.id);
    await setupHaloPkInvites();
   document.getElementById("status").innerText="🔴 لایڤەکەت دەستی پێکرد!";
