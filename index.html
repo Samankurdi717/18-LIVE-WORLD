@@ -2816,7 +2816,7 @@ function pauseHaloFeedVideosForLive(){
 async function renderHaloLiveHostBar(stage,hostId){
  const old=stage.querySelector("#haloLiveHostBar");if(old)old.remove();
  const bar=document.createElement("div");bar.id="haloLiveHostBar";
- bar.style.cssText="position:absolute;top:14px;right:12px;left:auto;z-index:99999;display:flex;align-items:center;justify-content:flex-start;direction:rtl;gap:9px;pointer-events:auto;max-width:calc(100% - 24px);padding:5px 8px;border-radius:24px;background:linear-gradient(90deg,#0008,#0003);";
+ bar.style.cssText="position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;left:auto;z-index:99999;display:flex;align-items:center;justify-content:flex-start;direction:rtl;gap:9px;pointer-events:auto;max-width:calc(100% - 24px);padding:5px 8px;border-radius:24px;background:rgba(0,0,0,.72);border:1px solid #ffffff55;box-shadow:0 3px 14px #0009;";
  const avatar=document.createElement("img");avatar.alt="وێنەی پرۆفایل";avatar.style.cssText="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid white;background:#333;box-shadow:0 2px 8px #0008;";
  avatar.style.display="block";avatar.onerror=()=>{avatar.removeAttribute("src");avatar.style.display="block";avatar.style.objectFit="contain";avatar.style.padding="8px";avatar.style.background="#555";avatar.alt="👤";};
  const name=document.createElement("strong");name.style.cssText="color:white;font-size:14px;text-shadow:0 1px 5px #000;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
