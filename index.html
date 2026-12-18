@@ -2786,7 +2786,7 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
   availableGifts=catalog||[];
   giftSelect.innerHTML='<option value="">دیاری هەڵبژێرە...</option>'+availableGifts.map((g,i)=>'<option value="'+i+'">'+(g.gift_emoji||"🎁")+' '+g.gift_name+' — '+Number(g.coin_price||0).toLocaleString("en-US")+'</option>').join("");
   const giftGallery=document.createElement("div");
-  giftGallery.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:210px;overflow-y:auto;padding:4px 1px;";
+  giftGallery.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:210px;overflow-y:auto;overflow-x:hidden;padding:4px 1px;pointer-events:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;";
   availableGifts.forEach((g,i)=>{
    const card=document.createElement("button");card.type="button";
    card.style.cssText="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:7px 3px;margin:0;border:1px solid #f5c96a45;border-radius:9px;background:#080914;color:white;";
@@ -2823,7 +2823,7 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
   }catch(e){alert("ناردنی دیاری سەرکەوتوو نەبوو: "+(e.message||e));}
   finally{giftSend.disabled=false;giftSend.textContent="🎁 Send";}
  });
- giftBox.style.display="none";giftBox.style.maxHeight="30vh";giftBox.style.overflowY="auto";
+ giftBox.style.display="none";giftBox.style.maxHeight="30vh";giftBox.style.overflowY="auto";giftBox.style.overflowX="hidden";giftBox.style.pointerEvents="auto";giftBox.style.touchAction="pan-y";giftBox.style.webkitOverflowScrolling="touch";giftBox.style.flexShrink="1";
  giftToggle.style.display="inline-flex";giftToggle.style.alignItems="center";giftToggle.style.justifyContent="center";giftToggle.style.flex="0 0 42px";giftToggle.style.width="42px";giftToggle.style.minWidth="42px";giftToggle.style.visibility="visible";
  giftToggle.addEventListener("click",()=>{const opening=giftBox.style.display==="none";giftBox.style.display=opening?"flex":"none";giftToggle.setAttribute("aria-expanded",String(opening));if(opening)giftBox.scrollIntoView({block:"nearest",behavior:"smooth"});});
  panel.append(giftBox);
