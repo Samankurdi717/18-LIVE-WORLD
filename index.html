@@ -869,6 +869,13 @@ body.auth-required .bottom-nav{display:none!important}
   box-shadow:0 2px 9px #0007!important;backdrop-filter:blur(10px)!important;
  }
 }
+
+/* Move only the live comment composer 10px upward */
+@media(max-width:700px){
+ #liveHub[open] #haloHostLiveChat form{
+  position:relative!important;top:-10px!important;transform:translateY(-10px)!important;
+ }
+}
 </style>
 
 <script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation='https://cdn.jsdelivr.net/npm/meshoptimizer/meshopt_decoder.js';</script>
