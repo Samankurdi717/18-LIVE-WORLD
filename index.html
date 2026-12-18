@@ -826,6 +826,13 @@ body.auth-required .bottom-nav{display:none!important}
  #liveHub[open] .halo-live-chat>div:nth-of-type(2){max-height:95px!important;min-height:45px!important;overflow-y:auto!important}
  #liveHub[open] .halo-live-chat form input{min-height:38px!important}
 }
+
+@media(max-width:700px){
+ #liveHub[open] #haloHostLiveChat{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(132px + env(safe-area-inset-bottom))!important;width:auto!important;max-height:34vh!important;min-height:0!important;background:linear-gradient(180deg,transparent,rgba(0,0,0,.68))!important;border:0!important;box-shadow:none!important;pointer-events:none!important}
+ #liveHub[open] #haloHostLiveChat form,#liveHub[open] #haloHostLiveChat form * ,#liveHub[open] #haloHostLiveChat .halo-live-chat-reactions{pointer-events:auto!important}
+ #liveHub[open] #haloHostLiveChat input{background:#171717dd!important;border-radius:22px!important}
+ #liveHub[open] #haloHostLiveChat>div:nth-of-type(2){max-height:20vh!important;overflow-y:auto!important;background:transparent!important}
+}
 </style>
 
 <script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation='https://cdn.jsdelivr.net/npm/meshoptimizer/meshopt_decoder.js';</script>
@@ -2689,9 +2696,17 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
 
  if(hostMode){
   panel.id="haloHostLiveChat";
-  panel.style.cssText="margin:8px 0 14px;padding:10px;border:1px solid #ffffff25;border-radius:14px;background:#090a16ef;color:white;display:flex;flex-direction:column;gap:7px;max-height:260px;min-height:150px;overflow:hidden;";
-  const hostActions=card.querySelector('.live-actions:has([onclick="switchCamera()"])');
-  if(hostActions)hostActions.insertAdjacentElement("afterend",panel);else card.append(panel);
+  panel.style.cssText="position:fixed;left:10px;right:10px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:15;margin:0;padding:8px 9px;border:0;border-radius:12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.58));color:white;display:flex;flex-direction:column;gap:6px;max-height:34vh;min-height:0;overflow:visible;pointer-events:none;";
+  panel.querySelectorAll("input,button").forEach(el=>el.style.pointerEvents="auto");
+  panel.querySelectorAll("div").forEach(el=>{if(el===list)el.style.cssText="max-height:20vh;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:13px;text-shadow:0 1px 3px #000;";});
+  head.style.cssText="display:none;";
+  form.style.cssText="display:flex;gap:6px;align-items:center;pointer-events:auto;";
+  input.placeholder="پرسیار یان کۆمێنت بنووسە...";
+  input.style.cssText="flex:1;min-width:0;margin:0;padding:10px 12px;border-radius:22px;background:#171717dd;color:white;border:1px solid #ffffff55;";
+  send.textContent="➤";send.style.cssText="margin:0;padding:9px 13px;border-radius:50%;";
+  reactions.style.cssText="display:flex;justify-content:flex-end;gap:5px;pointer-events:auto;";
+  reactions.querySelectorAll("button").forEach(b=>b.style.cssText="margin:0;padding:2px 5px;background:#0007;box-shadow:none;font-size:17px;");
+  card.append(panel);
  }else{
   const statusParent=status.parentNode;
   statusParent.insertBefore(panel,status);
