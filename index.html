@@ -2738,12 +2738,12 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
  let liveGiftTotal=0;
  const giftCounter=document.createElement("span");giftCounter.textContent="🎁 0";giftCounter.style.cssText="display:none;position:absolute;top:auto;bottom:18px;left:12px;z-index:99998;padding:5px 9px;border-radius:18px;background:#111c;color:#ffd66b;font-size:12px;font-weight:bold;border:1px solid #ffd66b66;pointer-events:none;";
  if(stage){if(getComputedStyle(stage).position==="static")stage.style.position="relative";stage.appendChild(giftCounter);}
- function floatLiveGift(emoji,sender){
+ function floatLiveGift(emoji,sender,imageUrl){
   const target=stage||card;if(!target)return;
   if(getComputedStyle(target).position==="static")target.style.position="relative";
   liveGiftTotal++;giftCounter.textContent="🎁 "+liveGiftTotal;giftCounter.style.display="inline-flex";
   const wrap=document.createElement("div");wrap.style.cssText="position:absolute;z-index:100000;left:"+(20+Math.random()*48)+"%;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;animation:haloGiftFloat 3s ease-out forwards;filter:drop-shadow(0 3px 8px #000b);";
-  const icon=document.createElement("div");icon.textContent=emoji||"🎁";icon.style.cssText="font-size:clamp(48px,15vw,76px);line-height:1;";
+  const icon=document.createElement("div");icon.style.cssText="width:clamp(76px,22vw,116px);height:clamp(76px,22vw,116px);display:flex;align-items:center;justify-content:center;";if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt="Live gift";img.style.cssText="width:100%;height:100%;object-fit:contain;";icon.append(img);}else{icon.textContent=emoji||"🎁";icon.style.fontSize="clamp(48px,15vw,76px)";}
   const label=document.createElement("div");label.textContent=(sender||"بینەر")+" دیاری نارد";label.style.cssText="font-size:12px;font-weight:bold;color:#ffe39a;background:#111d;padding:4px 9px;border-radius:14px;white-space:nowrap;";
   wrap.append(icon,label);target.append(wrap);setTimeout(()=>wrap.remove(),3100);
  }
@@ -2770,7 +2770,7 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
   const {data:wallet,error:walletError}=await db.from("halo_wallets").select("balance").eq("user_id",currentUser.id).maybeSingle();
   if(walletError){giftWallet.textContent="هەڵە لە خوێندنەوەی باڵانس: "+walletError.message;giftSend.disabled=true;}
   else giftWallet.textContent="🪙 باڵانس: "+Number(wallet?.balance||0).toLocaleString("en-US")+" درهەم";
-  const {data:catalog,error:catalogError}=await db.from("halo_gift_catalog").select("category,gift_emoji,gift_name,coin_price").eq("is_active",true).order("coin_price",{ascending:true});
+  const {data:catalog,error:catalogError}=await db.from("halo_gift_catalog").select("category,gift_emoji,gift_name,coin_price,image_url").eq("is_active",true).order("coin_price",{ascending:true});
   if(catalogError){giftSelect.innerHTML='<option value="">هەڵە لە بارکردنی دیارییەکان</option>';giftSend.disabled=true;}
   else{
    availableGifts=catalog||[];
@@ -2790,7 +2790,7 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
     if(!result?.success)throw new Error("ناردنی دیاری پشتڕاست نەکرایەوە.");
     giftWallet.textContent="🪙 باڵانسی نوێ: "+Number(result.sender_balance).toLocaleString("en-US")+" درهەم";
     const selectedProfile=await db.from("profiles").select("display_name").eq("id",currentUser.id).maybeSingle();
-    if(haloLiveChatChannel)await haloLiveChatChannel.send({type:"broadcast",event:"live-gift",payload:{emoji:gift.gift_emoji,name:selectedProfile.data?.display_name||"بینەر"}});
+    if(haloLiveChatChannel)await haloLiveChatChannel.send({type:"broadcast",event:"live-gift",payload:{emoji:gift.gift_emoji,name:selectedProfile.data?.display_name||"بینەر",image_url:gift.image_url||null}});
     const notice=document.createElement("div");notice.style.cssText="padding:7px;border-radius:8px;background:#f5c96a20;color:#f5c96a;font-size:12px;";
     notice.textContent="🎁 "+gift.gift_emoji+" "+gift.gift_name+" بە سەرکەوتوویی نێردرا!";
     list.append(notice);list.scrollTop=list.scrollHeight;
@@ -2869,7 +2869,7 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
  haloLiveChatChannel=db.channel("halo-live-chat-"+session.id)
   .on("postgres_changes",{event:"*",schema:"public",table:"live_messages",filter:"live_session_id=eq."+session.id},()=>refreshMessages())
   .on("postgres_changes",{event:"INSERT",schema:"public",table:"live_reactions",filter:"live_session_id=eq."+session.id},()=>{refreshReactions();floatLiveHeart();})
-  .on("broadcast",{event:"live-gift"},({payload})=>floatLiveGift(payload?.emoji||"🎁",payload?.name||"بینەر"))
+  .on("broadcast",{event:"live-gift"},({payload})=>floatLiveGift(payload?.emoji||"🎁",payload?.name||"بینەر",payload?.image_url||null))
   .subscribe();
  await Promise.all([refreshMessages(),refreshReactions()]);
 }
