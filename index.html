@@ -2809,17 +2809,27 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
   statusParent.insertBefore(panel,status);
  }
  function cancelReply(){haloLiveReplyTo=null;replyNote.style.display="none";input.placeholder="کۆمێنت بنووسە...";}
+ const mutedLiveUsers=new Set();
  function renderRows(rows,profiles){
   list.innerHTML="";
-  if(!rows.length){list.textContent="هێشتا کۆمێنت نییە. یەکەم کۆمێنت بنووسە!";return;}
-  rows.forEach(row=>{
+  const visibleRows=(rows||[]).filter(row=>!mutedLiveUsers.has(row.user_id));
+  if(!visibleRows.length){list.textContent=rows?.length?"کۆمێنتەکانی ئەندامانی بێدەنگکراو شاراوەن.":"هێشتا کۆمێنت نییە. یەکەم کۆمێنت بنووسە!";return;}
+  visibleRows.forEach(row=>{
    const item=document.createElement("div");item.style.cssText="padding:6px 8px;border-radius:9px;background:#ffffff0c;overflow-wrap:anywhere;";
    const meta=document.createElement("strong");meta.style.cssText="color:#f5c96a;font-size:11px;";
    meta.textContent=(profiles.get(row.user_id)||"ئەندام")+(row.parent_id?" · وەڵام":"");
    const body=document.createElement("span");body.textContent=": "+row.message;body.style.cssText="white-space:pre-wrap;line-height:1.6;";
    const reply=document.createElement("button");reply.type="button";reply.textContent="وەڵام";reply.style.cssText="margin:2px 5px 0 0;padding:3px 7px;font-size:10px;background:#ffffff12;box-shadow:none;";
    reply.addEventListener("click",()=>{haloLiveReplyTo=row.id;replyNote.textContent="وەڵام بۆ: "+(profiles.get(row.user_id)||"ئەندام");replyNote.style.display="block";input.placeholder="وەڵامەکەت بنووسە...";input.focus();});
-   item.append(meta,body,reply);list.append(item);
+   item.append(meta,body,reply);
+   if(hostMode&&row.user_id!==currentUser.id){
+    const mute=document.createElement("button");mute.type="button";mute.textContent=mutedLiveUsers.has(row.user_id)?"🔊 بێدەنگی لابە":"🔇 بێدەنگ";mute.style.cssText="margin:2px 4px;padding:3px 7px;font-size:10px;background:#ffffff12;box-shadow:none;";
+    mute.onclick=()=>{if(mutedLiveUsers.has(row.user_id))mutedLiveUsers.delete(row.user_id);else mutedLiveUsers.add(row.user_id);refreshMessages();};
+    const remove=document.createElement("button");remove.type="button";remove.textContent="🗑️ سڕینەوە";remove.style.cssText="margin:2px 4px;padding:3px 7px;font-size:10px;background:#8b3030;box-shadow:none;";
+    remove.onclick=async()=>{if(!confirm("دڵنیایت لەم کۆمێنتە بسڕیتەوە؟"))return;remove.disabled=true;const {error}=await db.from("live_messages").delete().eq("id",row.id).eq("live_session_id",session.id);if(error){alert("سڕینەوەی کۆمێنت سەرکەوتوو نەبوو: "+error.message);remove.disabled=false;}else await refreshMessages();};
+    item.append(mute,remove);
+   }
+   list.append(item);
   });
   list.scrollTop=list.scrollHeight;
  }
