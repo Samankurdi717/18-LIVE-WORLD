@@ -928,6 +928,7 @@ body.auth-required .bottom-nav{display:none!important}
    <input id="haloPkSearch" type="search" placeholder="گەڕان بە ناوی هاوڕێ..." style="width:100%;padding:11px;border-radius:10px;background:#080914;color:white;border:1px solid #ffffff30;">
    <button type="button" onclick="searchHaloPkUsers()">🔎 گەڕان</button>
    <button type="button" class="dark" onclick="loadHaloPkFriends()">👥 هاوڕێکانم بۆ PK</button>
+   <button type="button" class="dark" onclick="findRandomHaloPkOpponent(this)" style="width:100%;margin:7px 0;border:1px solid #39d5e8;color:#39d5e8;">🎲 دۆزینەوەی یاریزانێکی عەشوائی</button>
    <div id="haloPkSearchResults" style="display:grid;gap:7px;margin-top:8px;"></div>
    <hr style="border-color:#ffffff20;margin:12px 0;">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong>📩 بانگهێشتەکانی PK</strong><button type="button" class="dark" onclick="refreshHaloPkInvites()">↻ نوێکردنەوە</button></div>
@@ -2750,6 +2751,41 @@ function addHaloPkDemoScore(side){if(!haloPkDemoMode)return;haloPkDemoScores[sid
 function finishHaloPkDemo(){if(!haloPkDemoMode)return;if(haloPkDemoTimer){clearInterval(haloPkDemoTimer);haloPkDemoTimer=null;}const a=haloPkDemoScores.A,b=haloPkDemoScores.B;document.getElementById("haloPkCountdown").textContent="00:00";document.getElementById("haloPkWinner").textContent=a===b?"🤝 یەکسان!":a>b?"🏆 تۆ براوەیت!":"🏆 هاوڕێ براوەیە!";document.getElementById("haloPkStatus").textContent="✅ تاقیکردنەوە تەواو بوو؛ هیچ داتایەکی ڕاستەقینە نەگۆڕدرا.";}
 function stopHaloPkDemo(){haloPkDemoMode=false;if(haloPkDemoTimer){clearInterval(haloPkDemoTimer);haloPkDemoTimer=null;}const c=document.getElementById("haloPkDemoControls"),p=document.getElementById("haloPkScoreboard");if(c)c.style.display="none";if(p)p.style.display="none";document.getElementById("haloPkStatus").textContent="دۆخی تاقیکردنەوە داخرا.";}
 
+async function findRandomHaloPkOpponent(button){
+ const status=document.getElementById("haloPkStatus");
+ if(!currentUser){status.textContent="سەرەتا بچۆ ژوورەوە.";return;}
+ if(!haloLiveSessionId){status.textContent="پێویستە سەرەتا لایڤ دەست پێ بکەیت.";return;}
+ if(button){button.disabled=true;button.textContent="🔎 بەدوای یاریزاندا دەگەڕێم...";}
+ status.textContent="🎲 بەدوای بەکارهێنەرێکی بەردەوام لە لایڤدا دەگەڕێم...";
+ try{
+  const {data:sessions,error}=await db.from("live_sessions")
+   .select("user_id").eq("status","live").neq("user_id",currentUser.id).limit(100);
+  if(error)throw error;
+  const ids=[...new Set((sessions||[]).map(x=>x.user_id).filter(Boolean))];
+  for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
+  if(!ids.length){status.textContent="هیچ یاریزانێکی تر لە ئێستادا لایڤی چالاکی نییە. دواتر دووبارە هەوڵ بدە.";return;}
+  let lastError=null;
+  for(const opponentId of ids.slice(0,12)){
+   const {data,error:challengeError}=await db.rpc("halo_pk_challenge",{
+    p_live_session_id:haloLiveSessionId,p_opponent_user_id:opponentId
+   });
+   if(challengeError){lastError=challengeError;continue;}
+   haloPkBattleId=data;
+   const {data:profile}=await db.from("profiles").select("display_name").eq("id",opponentId).maybeSingle();
+   const opponentName=profile?.display_name||"یاریزانێکی عەشوائی";
+   status.textContent="✅ بانگهێشت بۆ "+opponentName+" نێردرا. چاوەڕێی وەڵامەکەی بە.";
+   await refreshHaloPkInvites();
+   return;
+  }
+  status.textContent=lastError
+   ?"نەتوانرا یاریزانێکی بەردەست بدۆزرێتەوە: "+lastError.message
+   :"هیچ یاریزانێکی بەردەست نەدۆزرایەوە.";
+ }catch(e){
+  status.textContent="گەڕان بەدوای یاریزانی عەشوائی سەرکەوتوو نەبوو: "+(e.message||e);
+ }finally{
+  if(button){button.disabled=false;button.textContent="🎲 دۆزینەوەی یاریزانێکی عەشوائی";}
+ }
+}
 async function searchHaloPkUsers(){
  const input=document.getElementById("haloPkSearch"),box=document.getElementById("haloPkSearchResults"),status=document.getElementById("haloPkStatus");
  const term=(input?.value||"").trim();
