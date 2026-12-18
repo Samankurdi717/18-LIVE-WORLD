@@ -2775,6 +2775,9 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
   else{
    availableGifts=catalog||[];
    giftSelect.innerHTML='<option value="">دیاری هەڵبژێرە...</option>'+availableGifts.map((g,i)=>'<option value="'+i+'">'+g.gift_emoji+' '+g.gift_name+' — '+Number(g.coin_price).toLocaleString("en-US")+'</option>').join("");
+   const giftGallery=document.createElement("div");giftGallery.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:190px;overflow-y:auto;padding:4px 1px;";
+   availableGifts.forEach((g,i)=>{if(!g.image_url)return;const card=document.createElement("button");card.type="button";card.style.cssText="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:6px 3px;margin:0;border:1px solid #f5c96a45;border-radius:9px;background:#080914;color:white;";const img=document.createElement("img");img.src=g.image_url;img.alt=g.gift_name;img.loading="lazy";img.style.cssText="width:58px;height:58px;object-fit:contain;border-radius:7px;";img.onerror=()=>{img.style.display="none";};const name=document.createElement("span");name.textContent=g.gift_name;name.style.cssText="font-size:11px;text-align:center;line-height:1.3;";const price=document.createElement("span");price.textContent=Number(g.coin_price).toLocaleString("en-US")+" 🪙";price.style.cssText="font-size:10px;color:#f5c96a;";card.append(img,name,price);card.addEventListener("click",()=>{giftSelect.value=String(i);giftGallery.querySelectorAll("button").forEach(b=>b.style.borderColor="#f5c96a45");card.style.borderColor="#f5c96a";});giftGallery.append(card);});
+   if(giftGallery.childElementCount)giftBox.append(giftGallery);
    if(!availableGifts.length){giftSelect.innerHTML='<option value="">هیچ دیارییەکی چالاک نییە</option>';giftWallet.textContent="🎁 هێشتا دیارییەکان زیاد نەکراون؛ پێویستە لە داتابەیس چالاک بکرێن.";giftSend.disabled=true;}
   }
   giftSend.addEventListener("click",async()=>{
