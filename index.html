@@ -2409,6 +2409,21 @@ async function loadVideos(){
    const author=document.createElement("div");author.className="feed-author";
    const profile=profileMap.get(item.user_id);
    const authorName=document.createElement("span");authorName.className="feed-author-name";authorName.textContent="⭐ "+(profile?.display_name||("ئەندام "+item.user_id.slice(0,8)));author.append(authorName);
+   const postedAt=new Date(item.published_at||item.created_at||0);
+   const postedTime=document.createElement("span");postedTime.className="feed-posted-time";
+   postedTime.style.cssText="display:block;margin-top:3px;color:#e2ddec;font-size:11px;font-weight:500;opacity:.9;text-shadow:0 1px 3px #000;direction:rtl;";
+   const elapsed=Math.max(0,Date.now()-postedAt.getTime());
+   const minute=60000,hour=60*minute,day=24*hour,month=30*day,year=365*day;
+   let postedLabel="کاتی بڵاوکردنەوە نادیارە";
+   if(Number.isFinite(postedAt.getTime())&&postedAt.getTime()>0){
+    if(elapsed<minute)postedLabel="ئێستا";
+    else if(elapsed<hour)postedLabel=Math.floor(elapsed/minute)+" خولەک لەمەوبەر";
+    else if(elapsed<day)postedLabel=Math.floor(elapsed/hour)+" کاتژمێر لەمەوبەر";
+    else if(elapsed<month)postedLabel=Math.floor(elapsed/day)+" ڕۆژ لەمەوبەر";
+    else if(elapsed<year)postedLabel=Math.floor(elapsed/month)+" مانگ لەمەوبەر";
+    else postedLabel=Math.floor(elapsed/year)+" ساڵ لەمەوبەر";
+   }
+   postedTime.textContent="🕒 "+postedLabel;author.append(postedTime);
    if(profile?.avatar_url){const avatar=document.createElement("img");avatar.src=profile.avatar_url;avatar.alt="";avatar.style.cssText="width:30px;height:30px;border-radius:50%;object-fit:cover";author.prepend(avatar);}
    if(item.user_id!==currentUser.id){const follow=document.createElement("button");follow.type="button";follow.className="follow-button";follow.dataset.targetUserId=item.user_id;follow.dataset.following=String(followingSet.has(item.user_id));follow.classList.toggle("following",followingSet.has(item.user_id));follow.textContent=followingSet.has(item.user_id)?"✓ شوێنکەوتوویت":"➕ شوێنکەوتن";follow.addEventListener("click",()=>toggleFollow(item.user_id,follow));author.append(follow);}
    const caption=document.createElement("p");caption.className="feed-caption";caption.textContent=item.caption||"ڤیدیۆی KURD HALO";
