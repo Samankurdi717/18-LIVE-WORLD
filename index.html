@@ -799,6 +799,21 @@ body.auth-required .bottom-nav{display:none!important}
  #haloLiveViewer>div#haloLiveViewerStage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
  #haloLiveViewer>.halo-live-chat{position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:8!important;max-height:42vh!important;background:linear-gradient(transparent,#000d)!important}
 }
+
+/* Simplified live viewer comments overlay */
+@media(max-width:700px){
+ #haloLiveViewer>.halo-live-chat{
+  left:8px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;
+  width:auto!important;max-height:34vh!important;padding:8px!important;gap:5px!important;
+  border-radius:14px!important;background:linear-gradient(180deg,transparent,rgba(0,0,0,.78) 28%)!important;
+ }
+ #haloLiveViewer .halo-live-chat>div:nth-of-type(2){max-height:13vh!important;min-height:35px!important}
+ #haloLiveViewer .halo-live-chat form{display:flex!important;gap:6px!important}
+ #haloLiveViewer .halo-live-chat form input{min-height:38px!important;padding:8px!important;font-size:13px!important}
+ #haloLiveViewer .halo-live-chat form button{min-height:38px!important;padding:7px 10px!important}
+ #haloLiveViewer .halo-live-chat>div:last-child button{font-size:18px!important;padding:3px 6px!important}
+ #haloPkPanel{max-height:48vh!important;overflow-y:auto!important}
+}
 </style>
 
 <script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation='https://cdn.jsdelivr.net/npm/meshoptimizer/meshopt_decoder.js';</script>
@@ -1037,25 +1052,17 @@ body.auth-required .bottom-nav{display:none!important}
    <button id="haloPkToggleButton" type="button" onclick="toggleHaloPkPanel()" aria-expanded="false" style="width:100%;padding:13px;border:1px solid #f5c96a;border-radius:14px;background:linear-gradient(135deg,#302044,#151426);color:#f5c96a;font-size:16px;font-weight:900;">⚔️ تەحەدی (PK Challenge)</button>
   </div>
   <div id="haloPkInlinePanel" hidden>
-  <section id="haloPkPanel" style="margin:12px 0;padding:13px;border:1px solid #f5c96a55;border-radius:16px;background:linear-gradient(135deg,#21182c,#111321);color:white;">
-   <h3 style="margin:0 0 8px;color:#f5c96a;">⚔️ KURD HALO — PK Challenge</h3>
-   <p style="font-size:12px;color:#c9c8d8;line-height:1.7;">لە کاتی لایڤدا ناوی هاوڕێک بگەڕێ و بانگهێشتی بکە. کاتێک بەڵێ هەڵدەبژێرێت، لایڤی خۆی بە خۆکار دەست پێ دەکات.</p>
-   <button type="button" class="dark" onclick="startHaloPkDemo()" style="width:100%;margin:8px 0;border:1px solid #f5c96a;color:#f5c96a;">🧪 تاقیکردنەوەی PK بە تەنها</button>
-   <div id="haloPkDemoControls" style="display:none;margin:8px 0;padding:10px;border:1px dashed #f5c96a88;border-radius:12px;background:#080914;">
-    <strong style="color:#f5c96a;">🧪 دۆخی تاقیکردنەوە — هیچ درهەمێک بەکارناهێنرێت</strong>
-    <p style="font-size:12px;color:#ddd;margin:6px 0;">دوگمەکانی زیادکردنی خاڵ تاقی بکەرەوە؛ لە کۆتاییدا براوە دیاری دەکرێت.</p>
-    <div style="display:flex;gap:7px;flex-wrap:wrap;">
-     <button type="button" class="dark" onclick="addHaloPkDemoScore('A')">➕ ١٠ خاڵ بۆ تۆ</button>
-     <button type="button" class="dark" onclick="addHaloPkDemoScore('B')">➕ ١٠ خاڵ بۆ هاوڕێ</button>
-     <button type="button" onclick="finishHaloPkDemo()">🏁 کۆتاییهێنان</button>
-     <button type="button" class="dark" onclick="stopHaloPkDemo()">✕ داخستن</button>
-    </div>
+  <section id="haloPkPanel" style="margin:6px 0;padding:10px;border:1px solid #f5c96a55;border-radius:14px;background:#111321f5;color:white;">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+    <strong style="color:#f5c96a;">⚔️ PK Challenge</strong>
+    <button type="button" class="dark" onclick="toggleHaloPkPanel()" style="margin:0;padding:5px 10px;font-size:12px;">✕ داخستن</button>
    </div>
-   <input id="haloPkSearch" type="search" placeholder="گەڕان بە ناوی هاوڕێ..." style="width:100%;padding:11px;border-radius:10px;background:#080914;color:white;border:1px solid #ffffff30;">
-   <button type="button" onclick="searchHaloPkUsers()">🔎 گەڕان</button>
-   <button type="button" class="dark" onclick="loadHaloPkFriends()">👥 هاوڕێکانم بۆ PK</button>
-   <button type="button" class="dark" onclick="findRandomHaloPkOpponent(this)" style="width:100%;margin:7px 0;border:1px solid #39d5e8;color:#39d5e8;">🎲 دۆزینەوەی یاریزانێکی عەشوائی</button>
-   <div id="haloPkSearchResults" style="display:grid;gap:7px;margin-top:8px;"></div>
+   <input id="haloPkSearch" type="search" onkeydown="if(event.key==='Enter'){event.preventDefault();searchHaloPkUsers();}" placeholder="ناوی هاوڕێ بنووسە..." style="width:100%;padding:9px;border-radius:10px;background:#080914;color:white;border:1px solid #ffffff30;">
+   <div style="display:flex;gap:7px;margin-top:7px;">
+    <button type="button" onclick="searchHaloPkUsers()" style="flex:1;margin:0;padding:9px;">🔎 هاوڕێ</button>
+    <button type="button" class="dark" onclick="findRandomHaloPkOpponent(this)" style="flex:1;margin:0;padding:9px;border:1px solid #39d5e8;color:#39d5e8;">🎲 یاریزانی عەشوائی</button>
+   </div>
+<div id="haloPkSearchResults" style="display:grid;gap:7px;margin-top:8px;"></div>
    <hr style="border-color:#ffffff20;margin:12px 0;">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong>📩 بانگهێشتەکانی PK</strong><button type="button" class="dark" onclick="refreshHaloPkInvites()">↻ نوێکردنەوە</button></div>
    <div id="haloPkInvites" style="display:grid;gap:8px;margin-top:8px;"><span style="font-size:12px;color:#aaa;">بانگهێشتەکان لێرە دەردەکەون.</span></div>
