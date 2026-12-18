@@ -2792,9 +2792,9 @@ function pauseHaloFeedVideosForLive(){
 async function renderHaloLiveHostBar(stage,hostId){
  const old=stage.querySelector("#haloLiveHostBar");if(old)old.remove();
  const bar=document.createElement("div");bar.id="haloLiveHostBar";
- bar.style.cssText="position:absolute;top:12px;left:12px;right:12px;z-index:99999;display:flex;align-items:center;justify-content:flex-start;direction:rtl;gap:9px;pointer-events:auto;max-width:calc(100% - 24px);";
+ bar.style.cssText="position:absolute;top:14px;right:12px;left:auto;z-index:99999;display:flex;align-items:center;justify-content:flex-start;direction:rtl;gap:9px;pointer-events:auto;max-width:calc(100% - 24px);padding:5px 8px;border-radius:24px;background:linear-gradient(90deg,#0008,#0003);";
  const avatar=document.createElement("img");avatar.alt="وێنەی پرۆفایل";avatar.style.cssText="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid white;background:#333;box-shadow:0 2px 8px #0008;";
- avatar.src="";avatar.onerror=()=>{avatar.style.display="none";};
+ avatar.style.display="block";avatar.onerror=()=>{avatar.removeAttribute("src");avatar.style.display="block";avatar.style.objectFit="contain";avatar.style.padding="8px";avatar.style.background="#555";avatar.alt="👤";};
  const name=document.createElement("strong");name.style.cssText="color:white;font-size:14px;text-shadow:0 1px 5px #000;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
  name.textContent="لایڤکەر";
  bar.append(avatar,name);
@@ -2809,14 +2809,14 @@ async function renderHaloLiveHostBar(stage,hostId){
     db.from("user_follows").select("following_id").eq("follower_id",currentUser.id).eq("following_id",hostId).maybeSingle()
    ]);
    if(pe)throw pe;if(fe)throw fe;
-   if(p?.avatar_url){avatar.src=p.avatar_url;avatar.style.display="block";}
+   if(p?.avatar_url){avatar.src=p.avatar_url;avatar.style.display="block";avatar.style.objectFit="cover";avatar.style.padding="0";}
    name.textContent=p?.display_name||"لایڤکەر";
    const following=!!f;follow.dataset.following=String(following);follow.textContent=following?"✓ فۆڵۆکراوە":"+ فۆڵۆ";
    follow.style.background=following?"#ffffff25":"#fe2c55";
    follow.addEventListener("click",async()=>{await toggleFollow(hostId,follow);follow.style.background=follow.dataset.following==="true"?"#ffffff25":"#fe2c55";});
   }catch(e){console.warn("Live host profile:",e.message);follow.remove();}
  }else{
-  try{const {data:p}=await db.from("profiles").select("display_name,avatar_url").eq("id",hostId).maybeSingle();if(p?.avatar_url)avatar.src=p.avatar_url;name.textContent=p?.display_name||"لایڤی من";}
+  try{const {data:p}=await db.from("profiles").select("display_name,avatar_url").eq("id",hostId).maybeSingle();if(p?.avatar_url){avatar.src=p.avatar_url;avatar.style.display="block";avatar.style.objectFit="cover";avatar.style.padding="0";}name.textContent=p?.display_name||"لایڤی من";}
   catch(_){}
  }
  stage.append(bar);
