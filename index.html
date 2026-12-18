@@ -2794,6 +2794,38 @@ function pauseHaloFeedVideosForLive(){
   try{video.pause();video.muted=true;}catch(_){}
  });
 }
+async function renderHaloLiveHostBar(stage,hostId){
+ const old=stage.querySelector("#haloLiveHostBar");if(old)old.remove();
+ const bar=document.createElement("div");bar.id="haloLiveHostBar";
+ bar.style.cssText="position:absolute;top:12px;left:12px;right:12px;z-index:100;display:flex;align-items:center;gap:9px;pointer-events:auto;max-width:calc(100% - 24px);";
+ const avatar=document.createElement("img");avatar.alt="وێنەی پرۆفایل";avatar.style.cssText="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid white;background:#333;box-shadow:0 2px 8px #0008;";
+ avatar.src="";avatar.onerror=()=>{avatar.style.display="none";};
+ const name=document.createElement("strong");name.style.cssText="color:white;font-size:14px;text-shadow:0 1px 5px #000;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+ name.textContent="لایڤکەر";
+ bar.append(avatar,name);
+ if(currentUser&&hostId!==currentUser.id){
+  const follow=document.createElement("button");follow.type="button";follow.className="follow-button";follow.dataset.targetUserId=hostId;
+  follow.style.cssText="margin:0 2px;padding:7px 13px;border-radius:18px;background:#fe2c55;color:white;border:0;font-size:12px;font-weight:bold;box-shadow:none;white-space:nowrap;";
+  follow.textContent="+ فۆڵۆ";
+  bar.append(follow);
+  try{
+   const [{data:p,error:pe},{data:f,error:fe}]=await Promise.all([
+    db.from("profiles").select("display_name,avatar_url").eq("id",hostId).maybeSingle(),
+    db.from("user_follows").select("following_id").eq("follower_id",currentUser.id).eq("following_id",hostId).maybeSingle()
+   ]);
+   if(pe)throw pe;if(fe)throw fe;
+   if(p?.avatar_url){avatar.src=p.avatar_url;avatar.style.display="block";}
+   name.textContent=p?.display_name||"لایڤکەر";
+   const following=!!f;follow.dataset.following=String(following);follow.textContent=following?"✓ فۆڵۆکراوە":"+ فۆڵۆ";
+   follow.style.background=following?"#ffffff25":"#fe2c55";
+   follow.addEventListener("click",async()=>{await toggleFollow(hostId,follow);follow.style.background=follow.dataset.following==="true"?"#ffffff25":"#fe2c55";});
+  }catch(e){console.warn("Live host profile:",e.message);follow.remove();}
+ }else{
+  try{const {data:p}=await db.from("profiles").select("display_name,avatar_url").eq("id",hostId).maybeSingle();if(p?.avatar_url)avatar.src=p.avatar_url;name.textContent=p?.display_name||"لایڤی من";}
+  catch(_){}
+ }
+ stage.append(bar);
+}
  
 async function joinLiveViewer(channel,title,inlineCard){
  pauseHaloFeedVideosForLive();
@@ -2822,7 +2854,11 @@ async function joinLiveViewer(channel,title,inlineCard){
    if(mediaType==="audio")user.audioTrack.play();
   });
   haloViewerClient.on("user-left",()=>{status.textContent="لایڤکەر لایڤی کۆتایی پێهێنا.";setTimeout(()=>{if(haloViewerClient)leaveLiveViewer();},1200);});
-  await haloViewerClient.join(AGORA_APP_ID,channel,tokenData.token,uid);status.textContent="🔴 لە هەمان فیددا لایڤ دەبینیت";await setupHaloLiveChat(channel,panel,stage,status);
+  await haloViewerClient.join(AGORA_APP_ID,channel,tokenData.token,uid);
+  const {data:liveRow,error:liveRowError}=await db.from("live_sessions").select("user_id").eq("channel",channel).eq("status","live").order("started_at",{ascending:false}).limit(1).maybeSingle();
+  if(liveRowError)throw liveRowError;
+  if(liveRow?.user_id)await renderHaloLiveHostBar(stage,liveRow.user_id);
+  status.textContent="🔴 لە هەمان فیددا لایڤ دەبینیت";await setupHaloLiveChat(channel,panel,stage,status);
   const guestButton=document.createElement("button");guestButton.id="haloGuestSeatButton";guestButton.type="button";guestButton.textContent="🎙️ داوای چوونە سەر سەکۆ";guestButton.style.cssText="margin:6px 10px;padding:9px 12px;background:#8b6b24;color:white;";
   guestButton.onclick=()=>requestHaloGuestSeat(status,guestButton);status.insertAdjacentElement("afterend",guestButton);
  }catch(e){status.textContent="هەڵە لە پەیوەندی: "+e.message;if(haloViewerClient){try{await haloViewerClient.leave();}catch(_){}haloViewerClient=null;}}
