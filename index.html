@@ -158,17 +158,21 @@ button:disabled{opacity:.5}
 .feed-action.saved b{color:#ffd66b;border-color:rgba(255,214,107,.75);background:rgba(255,214,107,.18)}
 .feed-action:disabled{opacity:.55;cursor:wait}
  
-.comments-modal{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.76);backdrop-filter:blur(9px);display:flex;align-items:flex-end;justify-content:center;padding:12px}
-.comments-sheet{width:min(620px,100%);max-height:78svh;display:flex;flex-direction:column;background:#111326;border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 18px 60px #000b}
-.comments-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;font-weight:800;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.comments-modal{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.62);backdrop-filter:blur(7px);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.comments-sheet{width:min(620px,100%);height:min(82svh,760px);max-height:88svh;display:flex;flex-direction:column;background:#111326;border:1px solid rgba(255,255,255,.1);border-bottom:0;border-radius:22px 22px 0 0;padding:14px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -12px 60px #000b}
+.comments-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;font-weight:800;padding:2px 0 12px;border-bottom:1px solid var(--line)}
 .comments-close{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line);padding:7px 12px;box-shadow:none}
-.comments-list{overflow:auto;min-height:100px;padding:8px 2px;display:flex;flex-direction:column;gap:9px}
-.comment-item{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:9px 11px;color:#eee;text-align:right;overflow-wrap:anywhere}
-.comment-meta{font-size:10px;color:#9fa3bd;margin-bottom:4px}
-.comment-content{font-size:13px;line-height:1.7;white-space:pre-wrap}
-.comment-form{display:flex;gap:8px;align-items:flex-end;padding-top:9px;border-top:1px solid var(--line)}
-.comment-form textarea{flex:1;min-width:0;min-height:44px;max-height:100px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#080a18;color:#fff;padding:10px;font:inherit}
-.comment-form button{white-space:nowrap;margin:0;padding:11px 14px}
+.comments-list{overflow:auto;min-height:100px;flex:1;padding:12px 2px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.comment-item{background:rgba(255,255,255,.045);border:0;border-radius:12px;padding:9px 11px;color:#eee;text-align:right;overflow-wrap:anywhere}
+.comment-meta{font-size:11px;color:#a9abc0;margin-bottom:5px}
+.comment-content{font-size:14px;line-height:1.7;white-space:pre-wrap}
+.comment-compose{padding-top:10px;border-top:1px solid var(--line)}
+.comment-emoji-row{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 10px;scrollbar-width:none}
+.comment-emoji-row::-webkit-scrollbar{display:none}
+.comment-emoji{flex:0 0 36px;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.07);font-size:21px;display:grid;place-items:center;box-shadow:none}
+.comment-form{display:flex;gap:8px;align-items:flex-end}
+.comment-form textarea{flex:1;min-width:0;min-height:44px;max-height:100px;resize:none;border:1px solid rgba(255,255,255,.14);border-radius:22px;background:#080a18;color:#fff;padding:11px 14px;font:inherit}
+.comment-form button{white-space:nowrap;margin:0;padding:11px 16px;border-radius:22px}
  
 .bottom-nav{display:grid;
  position:fixed;z-index:60;bottom:0;left:50%;transform:translateX(-50%);width:min(620px,100%);
@@ -2073,24 +2077,35 @@ async function uploadVideo(){
   status.innerText="هەڵە: "+String(e&&e.message?e.message:"نەتوانرا ڤیدیۆکە باربکرێت.");
  }finally{haloVideoUploadInProgress=false;if(btn){btn.disabled=false;btn.textContent=btn.dataset.originalText||"⬆️ بارکردنی ڤیدیۆ";}}
 }
-// COMMENTS PANEL
+// COMMENTS PANEL — TikTok-inspired bottom sheet with quick emoji insertion
 async function openVideoComments(videoId,onCommentAdded){
  const modal=document.createElement("div");modal.className="comments-modal";
- const sheet=document.createElement("section");sheet.className="comments-sheet";
+ const sheet=document.createElement("section");sheet.className="comments-sheet";sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");
  const head=document.createElement("div");head.className="comments-head";
  const title=document.createElement("span");title.textContent=haloFeatureText("کۆمێنتەکان");
- const close=document.createElement("button");close.type="button";close.className="comments-close";close.textContent=haloFeatureText("داخستن");
+ const close=document.createElement("button");close.type="button";close.className="comments-close";close.textContent="✕";close.setAttribute("aria-label",haloFeatureText("داخستن"));
  close.addEventListener("click",()=>modal.remove());
  head.append(title,close);
  const list=document.createElement("div");list.className="comments-list";list.textContent=haloFeatureText("کۆمێنتەکان بار دەکرێن...");
+ const compose=document.createElement("div");compose.className="comment-compose";
+ const emojiRow=document.createElement("div");emojiRow.className="comment-emoji-row";emojiRow.setAttribute("aria-label","ئیمۆجی");
+ const emojis=["❤️","😂","😍","🥰","🔥","👏","😭","😮","🥳","💯","👍","🙏","😘","🤩","💔","🤣"];
  const form=document.createElement("form");form.className="comment-form";
- const input=document.createElement("textarea");input.maxLength=1000;input.placeholder=haloFeatureText("کۆمێنتەکەت بنووسە...");input.setAttribute("aria-label",haloFeatureText("کۆمێنت"));
+ const input=document.createElement("textarea");input.maxLength=1000;input.rows=1;input.placeholder=haloFeatureText("کۆمێنتەکەت بنووسە...");input.setAttribute("aria-label",haloFeatureText("کۆمێنت"));
  const send=document.createElement("button");send.type="submit";send.textContent=haloFeatureText("ناردن");
- form.append(input,send);sheet.append(head,list,form);modal.append(sheet);document.body.append(modal);
+ emojis.forEach(emoji=>{
+  const pick=document.createElement("button");pick.type="button";pick.className="comment-emoji";pick.textContent=emoji;pick.setAttribute("aria-label","ئیمۆجی "+emoji);
+  pick.addEventListener("click",()=>{
+   const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;
+   input.setRangeText(emoji,start,end,"end");input.focus();
+  });
+  emojiRow.append(pick);
+ });
+ form.append(input,send);compose.append(emojiRow,form);sheet.append(head,list,compose);modal.append(sheet);document.body.append(modal);
  modal.addEventListener("click",e=>{if(e.target===modal)modal.remove();});
  async function refreshComments(){
   list.textContent="کۆمێنتەکان بار دەکرێن...";
-  const {data,error}=await db.from("video_comments").select("id,user_id,content,created_at").eq("video_id",videoId).order("created_at",{ascending:true}).limit(100);
+  const {data,error}=await db.from("video_comments").select("id,user_id,content,created_at").eq("video_id",videoId).order("created_at",{ascending:false}).limit(100);
   if(error){list.textContent=haloFeatureText("هەڵە لە بارکردنی کۆمێنتەکان: ")+error.message;return;}
   list.innerHTML="";
   if(!data||!data.length){list.textContent=haloFeatureText("هێشتا کۆمێنت نییە. یەکەم کۆمێنت بنووسە.");return;}
@@ -2102,15 +2117,15 @@ async function openVideoComments(videoId,onCommentAdded){
   }
   data.forEach(row=>{
    const item=document.createElement("div");item.className="comment-item";
-   const meta=document.createElement("button");meta.type="button";meta.className="comment-meta";meta.style.cssText="display:block;width:100%;text-align:left;cursor:pointer;background:transparent;border:0;color:inherit;padding:4px 0;position:relative;z-index:2;";
+   const meta=document.createElement("button");meta.type="button";meta.className="comment-meta";meta.style.cssText="display:block;width:100%;text-align:right;cursor:pointer;background:transparent;border:0;color:inherit;padding:4px 0;position:relative;z-index:2;";
    const isMine=currentUser&&row.user_id===currentUser.id;
    const displayName=isMine?haloFeatureText("تۆ"):(commenterNames.get(row.user_id)||haloFeatureText("ئەندام"));
    meta.textContent=displayName+" · "+new Date(row.created_at).toLocaleString();
-    meta.title="بینینی پرۆفایلی ئەم ئەندامە";meta.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openMemberProfile(row.user_id);});
+   meta.title="بینینی پرۆفایلی ئەم ئەندامە";meta.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openMemberProfile(row.user_id);});
    const body=document.createElement("div");body.className="comment-content";body.textContent=row.content;
    item.append(meta,body);list.append(item);
   });
-  list.scrollTop=list.scrollHeight;
+  list.scrollTop=0;
  }
  form.addEventListener("submit",async e=>{
   e.preventDefault();const content=input.value.trim();
@@ -2120,7 +2135,7 @@ async function openVideoComments(videoId,onCommentAdded){
   const {error}=await db.from("video_comments").insert({video_id:videoId,user_id:currentUser.id,content});
   send.disabled=false;send.textContent=haloFeatureText("ناردن");
   if(error){alert(haloFeatureText("کۆمێنت نەنووسرا: ")+error.message);return;}
-  input.value="";if(typeof onCommentAdded==="function")onCommentAdded();await refreshComments();
+  input.value="";if(typeof onCommentAdded==="function")onCommentAdded();await refreshComments();input.focus();
  });
  await refreshComments();
 }
