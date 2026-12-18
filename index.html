@@ -722,12 +722,7 @@ body.auth-required .bottom-nav{display:none!important}
   top:calc(60px + env(safe-area-inset-top))!important;bottom:calc(190px + env(safe-area-inset-bottom))!important;
   overflow:auto!important;background:#090a16f5!important;border-radius:16px!important;padding:8px!important;
  }
- #liveHub[open] [onclick="closeLivePage()"]{
-  position:fixed!important;right:12px!important;top:calc(10px + env(safe-area-inset-top))!important;
-  z-index:30!important;width:auto!important;max-width:44px!important;padding:9px 12px!important;
-  font-size:0!important;border-radius:50%!important;background:#0009!important;border:1px solid #ffffff55!important;
- }
- #liveHub[open] [onclick="closeLivePage()"]:after{content:"✕";font-size:20px!important;color:#fff}
+ #liveHub[open] [onclick="closeLivePage()"]{display:none!important}
  body:has(#liveHub[open]) .bottom-nav,
  body:has(#liveHub[open]) .app-header{display:none!important}
 }
@@ -2797,7 +2792,7 @@ function pauseHaloFeedVideosForLive(){
 async function renderHaloLiveHostBar(stage,hostId){
  const old=stage.querySelector("#haloLiveHostBar");if(old)old.remove();
  const bar=document.createElement("div");bar.id="haloLiveHostBar";
- bar.style.cssText="position:absolute;top:12px;left:12px;right:12px;z-index:99999;display:flex;align-items:center;gap:9px;pointer-events:auto;max-width:calc(100% - 24px);";
+ bar.style.cssText="position:absolute;top:12px;left:12px;right:12px;z-index:99999;display:flex;align-items:center;justify-content:flex-start;direction:rtl;gap:9px;pointer-events:auto;max-width:calc(100% - 24px);";
  const avatar=document.createElement("img");avatar.alt="وێنەی پرۆفایل";avatar.style.cssText="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid white;background:#333;box-shadow:0 2px 8px #0008;";
  avatar.src="";avatar.onerror=()=>{avatar.style.display="none";};
  const name=document.createElement("strong");name.style.cssText="color:white;font-size:14px;text-shadow:0 1px 5px #000;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
