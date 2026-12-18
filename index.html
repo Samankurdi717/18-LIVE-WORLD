@@ -2736,7 +2736,7 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
   const h=document.createElement("div");h.textContent="❤️";h.style.cssText="position:absolute;z-index:99999;left:"+ (18+Math.random()*58)+"%;bottom:18px;font-size:"+(26+Math.random()*22)+"px;pointer-events:none;filter:drop-shadow(0 2px 5px #0008);animation:haloHeartFloat 2.2s ease-out forwards;";target.append(h);setTimeout(()=>h.remove(),2300);
  }
  let liveGiftTotal=0;
- const giftCounter=document.createElement("span");giftCounter.textContent="🎁 0";giftCounter.style.cssText="position:absolute;top:12px;left:12px;z-index:99998;padding:5px 9px;border-radius:18px;background:#111c;color:#ffd66b;font-size:12px;font-weight:bold;border:1px solid #ffd66b66;pointer-events:none;";
+ const giftCounter=document.createElement("span");giftCounter.textContent="🎁 0";giftCounter.style.cssText="position:absolute;top:auto;bottom:18px;left:12px;z-index:99998;padding:5px 9px;border-radius:18px;background:#111c;color:#ffd66b;font-size:12px;font-weight:bold;border:1px solid #ffd66b66;pointer-events:none;";
  if(stage){if(getComputedStyle(stage).position==="static")stage.style.position="relative";stage.appendChild(giftCounter);}
  function floatLiveGift(emoji,sender){
   const target=stage||card;if(!target)return;
