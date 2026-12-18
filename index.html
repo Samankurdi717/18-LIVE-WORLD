@@ -2685,10 +2685,17 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
    finally{giftSend.disabled=false;giftSend.textContent="🎁 Send";}
   });
  }
- panel.append(giftBox);
+ if(!hostMode)panel.append(giftBox);
 
- const statusParent=status.parentNode;
- statusParent.insertBefore(panel,status);
+ if(hostMode){
+  panel.id="haloHostLiveChat";
+  panel.style.cssText="margin:8px 0 14px;padding:10px;border:1px solid #ffffff25;border-radius:14px;background:#090a16ef;color:white;display:flex;flex-direction:column;gap:7px;max-height:260px;min-height:150px;overflow:hidden;";
+  const hostActions=card.querySelector('.live-actions:has([onclick="switchCamera()"])');
+  if(hostActions)hostActions.insertAdjacentElement("afterend",panel);else card.append(panel);
+ }else{
+  const statusParent=status.parentNode;
+  statusParent.insertBefore(panel,status);
+ }
  function cancelReply(){haloLiveReplyTo=null;replyNote.style.display="none";input.placeholder="کۆمێنت بنووسە...";}
  function renderRows(rows,profiles){
   list.innerHTML="";
