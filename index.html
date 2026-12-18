@@ -175,6 +175,7 @@ button:disabled{opacity:.5}
 .comment-form button{white-space:nowrap;margin:0;padding:11px 16px;border-radius:22px}
  
 .halo-comments-open .bottom-nav{display:none!important}
+.halo-section-open .bottom-nav{display:none!important}
 .halo-comments-open{overflow:hidden}
 .bottom-nav{display:grid;
  position:fixed;z-index:60;bottom:0;left:50%;transform:translateX(-50%);width:min(620px,100%);
@@ -3966,11 +3967,13 @@ function refreshHaloApp(){
 
 // TikTok-style Create menu: Live, Camera, and Create.
 function openCreateMenu(){
+ document.body.classList.add('halo-section-open');
  setActiveNav('navCreate');
  document.getElementById('createMenuOverlay')?.classList.remove('hidden');
 }
 function closeCreateMenu(){
  document.getElementById('createMenuOverlay')?.classList.add('hidden');
+ if(!document.getElementById('uploadDrawer')?.open&&!document.getElementById('liveHub')?.open)document.body.classList.remove('halo-section-open');
 }
 function createMenuLive(){closeCreateMenu();openLive();}
 function createMenuCamera(){
@@ -3988,6 +3991,7 @@ function createMenuUpload(){
  if(input){input.removeAttribute('capture');input.click();}
 }
 function openUpload(){
+ document.body.classList.add('halo-section-open');
  if(!currentUser){openAccount();return;}
  switchAppTab('home');
  setActiveNav('navCreate');
@@ -3997,7 +4001,9 @@ function openUpload(){
  if(drawer){drawer.open=true;}
 }
 function openLive(){
+ document.body.classList.add('halo-section-open');
  switchAppTab('home');
+ document.body.classList.add('halo-section-open');
  const live=document.getElementById('liveHub');
  if(live){live.classList.remove('hidden');live.open=true;live.scrollIntoView({behavior:'smooth',block:'start'});}
 }
@@ -4008,6 +4014,8 @@ function openLive(){
 (function(){
  const previousSwitch=window.switchAppTab;
  window.switchAppTab=function(tab){
+  if(tab==='home')document.body.classList.remove('halo-section-open');
+  else document.body.classList.add('halo-section-open');
   const home=document.getElementById('unifiedHub');
   const inbox=document.getElementById('inboxHub');
   const profile=document.getElementById('profilePage');
