@@ -1114,6 +1114,14 @@ body.auth-required .bottom-nav{display:none!important}
    <button class="dark" type="button" onclick="switchCamera()" title="گۆڕینی کامێرا" aria-label="گۆڕینی کامێرا">🔄</button>
    <button class="dark" type="button" onclick="toggleCamera()" title="کامێرا" aria-label="کامێرا">📷</button>
    <button class="dark" type="button" onclick="toggleMic()" title="مایکرۆفۆن" aria-label="مایکرۆفۆن">🎤</button>
+   <button class="dark" type="button" onclick="toggleHaloFilterPanel()" title="فلتەر و جوانکاری">✨</button>
+  </div>
+  <div id="haloLiveFilterPanel" hidden style="position:fixed;z-index:24;left:10px;right:10px;top:calc(100px + env(safe-area-inset-top));padding:10px;border:1px solid #ffffff35;border-radius:15px;background:#10101eef;color:white;backdrop-filter:blur(14px);">
+   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;"><strong>✨ فلتەر و جوانکاری</strong><button type="button" class="dark" onclick="toggleHaloFilterPanel()" style="margin:0;padding:4px 10px;">✕</button></div>
+   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;">
+    <button type="button" class="dark" onclick="setHaloLiveFilter('normal')">بێ فلتەر</button><button type="button" class="dark" onclick="setHaloLiveFilter('soft')">🌸 نەرمی</button><button type="button" class="dark" onclick="setHaloLiveFilter('warm')">☀️ گەرم</button>
+    <button type="button" class="dark" onclick="setHaloLiveFilter('cool')">❄️ سارد</button><button type="button" class="dark" onclick="setHaloLiveFilter('vivid')">🌈 ڕەنگین</button><button type="button" class="dark" onclick="setHaloLiveFilter('mono')">◐ ڕەش و سپی</button>
+   </div><p style="margin:8px 2px 0;font-size:11px;color:#c9c5d8;">فلتەرەکان لەسەر ڤیدیۆی پەخشکراو کاریگەرییان هەیە.</p>
   </div>
   <div id="haloPkInlineEntry" style="margin:12px 0;">
    <button id="haloPkToggleButton" type="button" onclick="toggleHaloPkPanel()" aria-expanded="false" style="width:100%;padding:13px;border:1px solid #f5c96a;border-radius:14px;background:linear-gradient(135deg,#302044,#151426);color:#f5c96a;font-size:16px;font-weight:900;">⚔️ تەحەدی (PK Challenge)</button>
@@ -2875,6 +2883,33 @@ async function getHaloAccessToken(){
  return data.session.access_token;
 }
 let agoraClient=null,localTracks=[],cameraEnabled=true,micEnabled=true,currentCamera="user";
+let haloRawCameraTrack=null,haloFilterCanvas=null,haloFilterVideo=null,haloFilterStream=null,haloFilterFrame=0,haloLiveFilter="normal";
+const HALO_LIVE_FILTERS={normal:"none",soft:"brightness(1.06) contrast(.96) saturate(.92)",warm:"sepia(.18) saturate(1.18) brightness(1.04)",cool:"saturate(.9) hue-rotate(9deg) brightness(1.04)",vivid:"saturate(1.42) contrast(1.08)",mono:"grayscale(1)"};
+function toggleHaloFilterPanel(){const p=document.getElementById("haloLiveFilterPanel");if(p)p.hidden=!p.hidden;}
+async function createHaloFilteredCameraTrack(Agora,rawTrack){
+ const video=document.createElement("video");video.muted=true;video.playsInline=true;video.autoplay=true;
+ video.srcObject=new MediaStream([rawTrack.getMediaStreamTrack()]);await video.play();
+ const canvas=document.createElement("canvas");canvas.width=640;canvas.height=480;
+ const ctx=canvas.getContext("2d",{alpha:false});const stream=canvas.captureStream(24);
+ const draw=()=>{if(!haloFilterCanvas||haloFilterCanvas!==canvas)return;
+  if(video.readyState>=2){const w=video.videoWidth||640,h=video.videoHeight||480;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+   ctx.filter=HALO_LIVE_FILTERS[haloLiveFilter]||"none";ctx.drawImage(video,0,0,canvas.width,canvas.height);}
+  haloFilterFrame=requestAnimationFrame(draw);
+ };
+ haloRawCameraTrack=rawTrack;haloFilterCanvas=canvas;haloFilterVideo=video;haloFilterStream=stream;draw();
+ return Agora.createCustomVideoTrack({mediaStreamTrack:stream.getVideoTracks()[0]});
+}
+function stopHaloCameraFilter(){
+ if(haloFilterFrame)cancelAnimationFrame(haloFilterFrame);haloFilterFrame=0;
+ try{haloFilterVideo?.pause();if(haloFilterVideo)haloFilterVideo.srcObject=null;}catch(_){}
+ try{haloFilterStream?.getTracks().forEach(t=>t.stop());}catch(_){}
+ haloFilterCanvas=null;haloFilterVideo=null;haloFilterStream=null;
+}
+async function setHaloLiveFilter(name){
+ if(!Object.prototype.hasOwnProperty.call(HALO_LIVE_FILTERS,name))return;
+ haloLiveFilter=name;const p=document.getElementById("haloLiveFilterPanel");
+ if(p)p.querySelectorAll("button[onclick^='setHaloLiveFilter']").forEach(b=>{const active=b.getAttribute("onclick").includes("'"+name+"'");b.style.borderColor=active?"#f5c96a":"#ffffff35";b.style.color=active?"#f5c96a":"white";});
+}
 let haloLiveSessionId=null;
 let haloViewerClient=null;
 let haloViewerUid=null;
@@ -3039,7 +3074,11 @@ async function joinCall(){
    hostMicTrack.stop();hostMicTrack.close();
    throw new Error("کامێرا نەکرایەوە: "+cameraError.message);
   }
-  localTracks=[hostMicTrack,hostCameraTrack];
+  haloJoinStage="ئامادەکردنی فلتەری کامێرا";
+  let filteredCameraTrack=null;
+  try{filteredCameraTrack=await createHaloFilteredCameraTrack(Agora,hostCameraTrack);}
+  catch(filterError){console.warn("Live filter pipeline unavailable; using raw camera:",filterError);stopHaloCameraFilter();haloRawCameraTrack=hostCameraTrack;filteredCameraTrack=hostCameraTrack;}
+  localTracks=[hostMicTrack,filteredCameraTrack];
   haloJoinStage="پەخشکردنی ڤیدیۆ و دەنگ";
   await agoraClient.publish(localTracks);localTracks[1].play("local");
   const {error:activateLiveError}=await db.from("live_sessions").update({status:"live",started_at:new Date().toISOString()}).eq("id",haloLiveSessionId).eq("user_id",currentUser.id);
@@ -3318,6 +3357,8 @@ async function leaveCall(){
   const hostViewerCount=document.getElementById("haloHostViewerCount");if(hostViewerCount)hostViewerCount.remove();
   if(haloLiveSessionId&&currentUser){const {error:liveEndError}=await db.from("live_sessions").update({status:"ended",ended_at:new Date().toISOString()}).eq("id",haloLiveSessionId).eq("user_id",currentUser.id);if(liveEndError)console.warn("Could not close live session:",liveEndError.message);haloLiveSessionId=null;}
   if(localTracks.length){localTracks.forEach(track=>{track.stop();track.close();});localTracks=[];}
+  if(haloRawCameraTrack){try{haloRawCameraTrack.stop();haloRawCameraTrack.close();}catch(_){}}
+  haloRawCameraTrack=null;stopHaloCameraFilter();haloLiveFilter="normal";
   if(agoraClient){await agoraClient.leave();agoraClient=null;}
   document.getElementById("local").innerHTML="";document.getElementById("remote").innerHTML="";
   document.getElementById("status").innerText="لە ژووری لایڤ دەرچوویت.";
@@ -3329,19 +3370,15 @@ async function leaveCall(){
 async function toggleCamera(){if(!localTracks[1])return;cameraEnabled=!cameraEnabled;await localTracks[1].setEnabled(cameraEnabled);}
 async function toggleMic(){if(!localTracks[0])return;micEnabled=!micEnabled;await localTracks[0].setEnabled(micEnabled);}
 async function switchCamera(){
- if(!localTracks[1])return;
+ if(!localTracks[1]||!haloRawCameraTrack)return;
  try{
-  const Agora=await ensureHaloAgoraSDK();
-  const cameras=await Agora.getCameras();
+  const Agora=await ensureHaloAgoraSDK();const cameras=await Agora.getCameras();
   if(cameras.length<2){alert("کامێرای دووەم لە مۆبایلەکەت نییە.");return;}
   const nextFacing=currentCamera==="user"?"environment":"user";
-  const currentDeviceId=localTracks[1].getMediaStreamTrack?.().getSettings?.().deviceId;
-  const target=cameras.find(camera=>camera.facingMode===nextFacing&&camera.deviceId!==currentDeviceId)||
-   cameras.find(camera=>camera.deviceId!==currentDeviceId);
+  const currentDeviceId=haloRawCameraTrack.getMediaStreamTrack?.().getSettings?.().deviceId;
+  const target=cameras.find(camera=>camera.facingMode===nextFacing&&camera.deviceId!==currentDeviceId)||cameras.find(camera=>camera.deviceId!==currentDeviceId);
   if(!target){alert("کامێرای جێگرەوە نەدۆزرایەوە.");return;}
-  await localTracks[1].setDevice(target.deviceId);
-  currentCamera=nextFacing;
-  const localBox=document.getElementById("local");if(localBox){localBox.innerHTML="";localTracks[1].play(localBox);}
+  await haloRawCameraTrack.setDevice(target.deviceId);currentCamera=nextFacing;
  }catch(e){document.getElementById("status").innerText="هەڵەی گۆڕینی کامێرا: "+e.message;}
 }
  
