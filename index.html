@@ -829,6 +829,30 @@ body.auth-required .bottom-nav{display:none!important}
  #liveHub[open] #haloHostLiveChat input{background:#171717dd!important;border-radius:22px!important}
  #liveHub[open] #haloHostLiveChat>div:nth-of-type(2){max-height:20vh!important;overflow-y:auto!important;background:transparent!important}
 }
+
+/* Compact TikTok-style live camera controls */
+@media(max-width:700px){
+ #liveHub[open] .live-actions:has([onclick="switchCamera()"]){
+  position:fixed!important;top:calc(12px + env(safe-area-inset-top))!important;
+  left:12px!important;right:auto!important;bottom:auto!important;
+  z-index:140!important;display:flex!important;align-items:center!important;
+  justify-content:flex-start!important;gap:7px!important;flex-wrap:nowrap!important;
+  width:auto!important;padding:0!important;margin:0!important;
+ }
+ #liveHub[open] .live-actions:has([onclick="switchCamera()"]) button{
+  width:38px!important;height:38px!important;min-width:38px!important;
+  padding:0!important;margin:0!important;border-radius:50%!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  font-size:17px!important;line-height:1!important;color:#fff!important;
+  background:#111b!important;border:1px solid #ffffff55!important;
+  box-shadow:0 2px 9px #0007!important;backdrop-filter:blur(10px)!important;
+ }
+ #liveHub[open] #status{
+  top:calc(58px + env(safe-area-inset-top))!important;
+  left:12px!important;right:auto!important;max-width:calc(100vw - 24px)!important;
+ }
+}
+
 </style>
 
 <script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation='https://cdn.jsdelivr.net/npm/meshoptimizer/meshopt_decoder.js';</script>
@@ -1059,9 +1083,9 @@ body.auth-required .bottom-nav{display:none!important}
    <div><h3 data-i18n="participants">🌍 بەشداربووانی لایڤ</h3><div id="remote"></div></div>
   </div>
   <div class="live-actions">
-   <button class="dark" onclick="switchCamera()" data-i18n="switchCamera">🔄 گۆڕینی کامێرا</button>
-   <button class="dark" onclick="toggleCamera()" data-i18n="camera">📷 کامێرا</button>
-   <button class="dark" onclick="toggleMic()" data-i18n="microphone">🎤 مایکرۆفۆن</button>
+   <button class="dark" type="button" onclick="switchCamera()" title="گۆڕینی کامێرا" aria-label="گۆڕینی کامێرا">🔄</button>
+   <button class="dark" type="button" onclick="toggleCamera()" title="کامێرا" aria-label="کامێرا">📷</button>
+   <button class="dark" type="button" onclick="toggleMic()" title="مایکرۆفۆن" aria-label="مایکرۆفۆن">🎤</button>
   </div>
   <div id="haloPkInlineEntry" style="margin:12px 0;">
    <button id="haloPkToggleButton" type="button" onclick="toggleHaloPkPanel()" aria-expanded="false" style="width:100%;padding:13px;border:1px solid #f5c96a;border-radius:14px;background:linear-gradient(135deg,#302044,#151426);color:#f5c96a;font-size:16px;font-weight:900;">⚔️ تەحەدی (PK Challenge)</button>
