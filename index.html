@@ -3379,6 +3379,7 @@ async function switchCamera(){
   const target=cameras.find(camera=>camera.facingMode===nextFacing&&camera.deviceId!==currentDeviceId)||cameras.find(camera=>camera.deviceId!==currentDeviceId);
   if(!target){alert("کامێرای جێگرەوە نەدۆزرایەوە.");return;}
   await haloRawCameraTrack.setDevice(target.deviceId);currentCamera=nextFacing;
+  if(haloFilterVideo&&haloRawCameraTrack.getMediaStreamTrack){haloFilterVideo.srcObject=new MediaStream([haloRawCameraTrack.getMediaStreamTrack()]);await haloFilterVideo.play();}
  }catch(e){document.getElementById("status").innerText="هەڵەی گۆڕینی کامێرا: "+e.message;}
 }
  
