@@ -899,18 +899,10 @@ body.auth-required .bottom-nav{display:none!important}
    <button class="dark" onclick="toggleCamera()" data-i18n="camera">📷 کامێرا</button>
    <button class="dark" onclick="toggleMic()" data-i18n="microphone">🎤 مایکرۆفۆن</button>
   </div>
-  <div style="display:flex;justify-content:center;margin:14px 0 8px;">
-   <button type="button" onclick="closeLivePage()" style="width:100%;max-width:360px;padding:13px 18px;border:0;border-radius:14px;background:linear-gradient(135deg,#d93652,#a81735);color:#fff;font-size:15px;font-weight:800;box-shadow:0 5px 18px #d9365244;">✕ داخستنی پەڕەی لایڤ و گەڕانەوە</button>
+  <div id="haloPkInlineEntry" style="margin:12px 0;">
+   <button id="haloPkToggleButton" type="button" onclick="toggleHaloPkPanel()" aria-expanded="false" style="width:100%;padding:13px;border:1px solid #f5c96a;border-radius:14px;background:linear-gradient(135deg,#302044,#151426);color:#f5c96a;font-size:16px;font-weight:900;">⚔️ تەحەدی (PK Challenge)</button>
   </div>
-  <details class="halo-gifts" id="haloGiftCatalog">
-   <summary>🎁 کۆمەڵە دیارییەکانی KURD HALO — ١ تا ١٠,٠٠٠ درهەم</summary>
-   <p class="small">١٢٥ دیاریی جۆراوجۆر: گوڵ، دڵ، خۆشی، ئاژەڵ، شێر، پڵنگ، ئۆتۆمبێل و شتە ئەفسانەییەکان.</p>
-   <input id="giftSearch" type="search" placeholder="گەڕان بە ناوی دیاری..." oninput="renderHaloGifts()">
-   <select id="giftCategory" onchange="renderHaloGifts()"><option value="all">هەموو جۆرەکان</option><option value="love">خۆشەویستی و گوڵ</option><option value="fun">خۆشی و ڕۆژانە</option><option value="luxury">شتە گرانبەهاکان</option><option value="fantasy">ئەفسانەیی و ئاژەڵان</option><option value="travel">گەشت و ئۆتۆمبێل</option></select>
-   <div id="haloGiftGrid" class="halo-gift-grid"></div>
-   <div id="haloGiftPreview" class="halo-gift-preview">دیارییەک هەڵبژێرە بۆ بینینی نرخ و دابەشکردنی ٤٠٪ / ٦٠٪.</div>
-   <p class="small">ئەمە کاتالۆگی دیارییەکانە؛ ناردنی ڕاستەقینە و کەمکردنەوەی باڵانس پێویستی بە خشتە و پاراستنی Supabase هەیە. تا ئەوە ئامادە نەبێت هیچ درهەمێک کەم ناکرێتەوە.</p>
-  </details>
+  <div id="haloPkInlinePanel" hidden>
   <section id="haloPkPanel" style="margin:12px 0;padding:13px;border:1px solid #f5c96a55;border-radius:16px;background:linear-gradient(135deg,#21182c,#111321);color:white;">
    <h3 style="margin:0 0 8px;color:#f5c96a;">⚔️ KURD HALO — PK Challenge</h3>
    <p style="font-size:12px;color:#c9c8d8;line-height:1.7;">لە کاتی لایڤدا ناوی هاوڕێک بگەڕێ و بانگهێشتی بکە. کاتێک بەڵێ هەڵدەبژێرێت، لایڤی خۆی بە خۆکار دەست پێ دەکات.</p>
@@ -943,6 +935,11 @@ body.auth-required .bottom-nav{display:none!important}
    </div>
    <p id="haloPkStatus" role="status" aria-live="polite" style="font-size:12px;color:#f5c96a;line-height:1.7;"></p>
   </section>
+  </div>
+  <div style="display:flex;justify-content:center;margin:14px 0 8px;">
+   <button type="button" onclick="closeLivePage()" style="width:100%;max-width:360px;padding:13px 18px;border:0;border-radius:14px;background:linear-gradient(135deg,#d93652,#a81735);color:#fff;font-size:15px;font-weight:800;box-shadow:0 5px 18px #d9365244;">✕ داخستنی پەڕەی لایڤ و گەڕانەوە</button>
+  </div>
+
  </details>
  
 </section>
@@ -2733,6 +2730,16 @@ async function joinCall(){
  }
 }
  
+function toggleHaloPkPanel(){
+ const panel=document.getElementById("haloPkInlinePanel");
+ const button=document.getElementById("haloPkToggleButton");
+ if(!panel||!button)return;
+ const opening=panel.hidden;
+ panel.hidden=!opening;
+ button.setAttribute("aria-expanded",String(opening));
+ button.textContent=opening?"⚔️ داخستنی بەشی تەحەدی":"⚔️ تەحەدی (PK Challenge)";
+ if(opening){refreshHaloPkInvites();refreshHaloPkScoreboard();}
+}
 // KURD HALO PK — invitations, scoreboard and five-minute countdown.
 let haloPkRealtimeChannel=null;
 let haloPkBattleId=null;
