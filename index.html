@@ -713,7 +713,7 @@ body.auth-required .bottom-nav{display:none!important}
   border:1px solid #ffffff35!important;backdrop-filter:blur(10px)!important;font-size:12px!important;
  }
  #liveHub[open] #haloPkInlineEntry{
-  position:fixed!important;left:12px!important;right:12px!important;bottom:calc(132px + env(safe-area-inset-bottom))!important;
+  position:fixed!important;left:12px!important;right:12px!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;
   z-index:10!important;margin:0!important;
  }
  #liveHub[open] #haloPkToggleButton{background:#211b37eF!important;backdrop-filter:blur(12px)!important}
@@ -2652,7 +2652,7 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
  const send=document.createElement("button");send.type="submit";send.textContent="ناردن";send.style.cssText="margin:0;padding:9px 12px;";
  form.append(input,send);
  const reactions=document.createElement("div");reactions.style.cssText="display:flex;justify-content:space-around;gap:5px;";
- ["❤️","😂","😍","🔥","👏"].forEach(emoji=>{const b=document.createElement("button");b.type="button";b.textContent=emoji;b.style.cssText="margin:0;padding:5px 9px;background:#ffffff12;box-shadow:none;font-size:20px;";b.addEventListener("click",async()=>{b.disabled=true;const {error}=await db.from("live_reactions").insert({live_session_id:session.id,user_id:currentUser.id,reaction:emoji});b.disabled=false;if(error)alert("ناردنی لایک سەرکەوتوو نەبوو: "+error.message);});reactions.append(b);});
+ ["❤️","😂","😍","🔥","👏"].forEach(emoji=>{const b=document.createElement("button");b.type="button";b.textContent=emoji;b.style.cssText="margin:0;padding:5px 9px;background:#ffffff12;box-shadow:none;font-size:20px;";b.addEventListener("click",async()=>{const floatEmoji=document.createElement("span");floatEmoji.textContent=emoji;floatEmoji.style.cssText="position:absolute;right:"+(12+Math.floor(Math.random()*65))+"%;bottom:36px;z-index:30;font-size:34px;line-height:1;pointer-events:none;text-shadow:0 2px 8px #000;";panel.append(floatEmoji);const anim=floatEmoji.animate([{transform:"translateY(0) scale(.8)",opacity:1},{transform:"translateY(-145px) scale(1.45)",opacity:0}],{duration:1250,easing:"ease-out"});anim.onfinish=()=>floatEmoji.remove();b.disabled=true;const {error}=await db.from("live_reactions").insert({live_session_id:session.id,user_id:currentUser.id,reaction:emoji});b.disabled=false;if(error)alert("ناردنی لایک سەرکەوتوو نەبوو: "+error.message);});reactions.append(b);});
  panel.append(head,list,replyNote,form,reactions);
  const giftBox=document.createElement("div");giftBox.style.cssText="display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:#f5c96a12;border:1px solid #f5c96a35;";
  const giftWallet=document.createElement("div");giftWallet.style.cssText="font-size:12px;color:#f5c96a;font-weight:bold;";giftWallet.textContent="🪙 باڵانس: بار دەکرێت...";
