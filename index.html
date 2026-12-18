@@ -2752,7 +2752,9 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
   const {error}=await db.from("live_reactions").insert({live_session_id:session.id,user_id:currentUser.id,reaction:"❤️"});
   heart.disabled=false;if(error)console.warn("Live heart:",error.message);
  });
- form.append(inputWrap,send,heart);
+ inputWrap.style.marginLeft="-5px";
+ const giftToggle=document.createElement("button");giftToggle.type="button";giftToggle.textContent="🎁";giftToggle.title="کردنەوەی سندوقی دیاری";giftToggle.setAttribute("aria-label","کردنەوەی سندوقی دیاری");giftToggle.style.cssText="flex:0 0 38px;width:38px;height:38px;margin:0;padding:0;border-radius:50%;font-size:20px;line-height:1;background:#f5c96a24;border:1px solid #f5c96a88;box-shadow:none;";
+ form.append(inputWrap,send,heart);if(!hostMode)form.append(giftToggle);
  const reactions=document.createElement("div");reactions.style.cssText="display:none;flex-wrap:wrap;justify-content:flex-start;gap:6px;padding:9px;border-radius:14px;background:#101522f5;border:1px solid #ffffff35;max-height:150px;overflow-y:auto;box-shadow:0 5px 20px #0008;";
  emojiToggle.addEventListener("click",()=>{reactions.style.display=reactions.style.display==="none"?"flex":"none";});
  ["❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💔","❣️","💕","💞","💓","💗","💖","💘","💝","💟","❤️‍🔥","❤️‍🩹","😀","😃","😄","😁","😆","😅","😂","🤣","🥲","😊","😇","🙂","🙃","😉","😍","🥰","😘","😗","😙","😚","😋","😛","😜","🤪","😝","🤑","🤗","🤭","🤫","🤔","🤐","🤨","😐","😑","😶","🙄","😏","😣","😥","😮","🤐","😯","😪","😫","🥱","😴","😌","😛","😜","🤤","😒","😓","😔","😕","🙃","🫠","🫡","🤩","🥳","😎","🤓","🧐","😕","😟","🙁","☹️","😮","😯","😲","😳","🥺","😦","😧","😨","😰","😥","😢","😭","😱","😖","😣","😞","😓","😩","😤","😡","🤬","😈","👿","💀","☠️","💩","🤡","👻","👽","🤖","🎃","😺","😸","😹","😻","😼","😽","🙀","😿","😾","👏","🙌","👐","🤲","🤝","🙏","✍️","💪","🦾","🖐️","✋","👋","🤚","🖖","👌","🤌","🤏","✌️","🤞","🫰","🤟","🤘","🤙","👈","👉","👆","👇","☝️","👍","👎","✊","👊","🤛","🤜","💅","🫶","🫵","🔥","✨","⭐","🌟","💫","⚡","💥","💯","🎉","🎊","🎈","🎁","🏆","🥇","🥈","🥉","⚽","🏀","🏈","⚾","🎾","🏐","🎮","🎵","🎶","🌹","🌷","🌸","🌼","🌻","🌺","🍀","🌈","☀️","🌙","⭐","☁️","🍕","🍔","🍟","🍿","🍩","🍰","🧁","🍫","🍓","🍉","🍇","🍒","🥑","☕","🧋","🍹","🥂","🚀","✈️","🚗","🏍️","❤️‍🔥","💐","🦋","🐱","🐶","🐼","🦁","🐸","🐵","🦄","🐥"].forEach(emoji=>{const b=document.createElement("button");b.type="button";b.textContent=emoji;b.style.cssText="margin:0;padding:5px 9px;background:#ffffff12;box-shadow:none;font-size:20px;";b.addEventListener("click",()=>{const a=input.selectionStart??input.value.length;const z=input.selectionEnd??input.value.length;input.value=input.value.slice(0,a)+emoji+input.value.slice(z);const p=a+emoji.length;input.setSelectionRange(p,p);input.focus();reactions.style.display="none";});reactions.append(b);}); panel.append(head,list,replyNote,form,reactions);
@@ -2797,7 +2799,11 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
    finally{giftSend.disabled=false;giftSend.textContent="🎁 Send";}
   });
  }
- if(!hostMode)panel.append(giftBox);
+ if(!hostMode){
+  giftBox.style.display="none";giftBox.style.maxHeight="30vh";giftBox.style.overflowY="auto";
+  giftToggle.addEventListener("click",()=>{const opening=giftBox.style.display==="none";giftBox.style.display=opening?"flex":"none";giftToggle.setAttribute("aria-expanded",String(opening));if(opening)giftBox.scrollIntoView({block:"nearest",behavior:"smooth"});});
+  panel.append(giftBox);
+ }
 
  if(hostMode){
   panel.id="haloHostLiveChat";
