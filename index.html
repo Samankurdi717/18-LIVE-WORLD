@@ -853,6 +853,22 @@ body.auth-required .bottom-nav{display:none!important}
  }
 }
 
+
+/* PK control aligned with the compact camera and microphone buttons */
+@media(max-width:700px){
+ #liveHub[open] #haloPkInlineEntry{
+  position:fixed!important;top:calc(12px + env(safe-area-inset-top))!important;
+  left:147px!important;right:auto!important;bottom:auto!important;
+  width:38px!important;height:38px!important;margin:0!important;z-index:140!important;
+ }
+ #liveHub[open] #haloPkToggleButton{
+  width:38px!important;height:38px!important;min-width:38px!important;
+  padding:0!important;margin:0!important;border-radius:50%!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  background:#111b!important;border:1px solid #f5c96a99!important;
+  box-shadow:0 2px 9px #0007!important;backdrop-filter:blur(10px)!important;
+ }
+}
 </style>
 
 <script>self.ModelViewerElement=self.ModelViewerElement||{};self.ModelViewerElement.meshoptDecoderLocation='https://cdn.jsdelivr.net/npm/meshoptimizer/meshopt_decoder.js';</script>
