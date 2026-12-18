@@ -698,15 +698,16 @@ body.auth-required .bottom-nav{display:none!important}
   z-index:8!important;margin:0!important;padding:8px 12px!important;width:max-content!important;max-width:70vw!important;
   border-radius:20px!important;background:#0008!important;color:#fff!important;font-size:12px!important;
  }
- #liveHub[open] .live-actions:has([onclick="joinCall()"]){
+ #liveHub[open] .live-actions:has([onclick="switchCamera()"]){
   position:fixed!important;top:calc(48px + env(safe-area-inset-top))!important;left:10px!important;right:10px!important;
-  z-index:9!important;justify-content:flex-start!important;pointer-events:none!important;
+  bottom:auto!important;z-index:11!important;justify-content:flex-start!important;gap:6px!important;flex-wrap:nowrap!important;
+ }
+ #liveHub[open] .live-actions:has([onclick="switchCamera()"]) button{pointer-events:auto!important;padding:8px 10px!important;margin:0!important;border-radius:22px!important;background:#171525df!important;border:1px solid #ffffff45!important;backdrop-filter:blur(10px)!important;font-size:11px!important;white-space:nowrap!important}
+ #liveHub[open] .live-actions:has([onclick="joinCall()"]){
+  position:fixed!important;top:calc(94px + env(safe-area-inset-top))!important;left:10px!important;right:10px!important;
+  z-index:10!important;justify-content:flex-start!important;pointer-events:none!important;
  }
  #liveHub[open] .live-actions:has([onclick="joinCall()"]) button{pointer-events:auto!important;padding:8px 12px!important;font-size:12px!important}
- #liveHub[open] .live-actions:has([onclick="switchCamera()"]){
-  position:fixed!important;left:10px!important;right:10px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;
-  z-index:9!important;justify-content:center!important;gap:7px!important;
- }
  #liveHub[open] .live-actions:has([onclick="switchCamera()"]) button{
   padding:10px 12px!important;margin:0!important;border-radius:24px!important;background:#171525df!important;
   border:1px solid #ffffff35!important;backdrop-filter:blur(10px)!important;font-size:12px!important;
@@ -828,7 +829,7 @@ body.auth-required .bottom-nav{display:none!important}
 }
 
 @media(max-width:700px){
- #liveHub[open] #haloHostLiveChat{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(132px + env(safe-area-inset-bottom))!important;width:auto!important;max-height:34vh!important;min-height:0!important;background:linear-gradient(180deg,transparent,rgba(0,0,0,.68))!important;border:0!important;box-shadow:none!important;pointer-events:none!important}
+ #liveHub[open] #haloHostLiveChat{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;max-height:32vh!important;min-height:0!important;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72))!important;border:0!important;box-shadow:none!important;pointer-events:none!important}
  #liveHub[open] #haloHostLiveChat form,#liveHub[open] #haloHostLiveChat form * ,#liveHub[open] #haloHostLiveChat .halo-live-chat-reactions{pointer-events:auto!important}
  #liveHub[open] #haloHostLiveChat input{background:#171717dd!important;border-radius:22px!important}
  #liveHub[open] #haloHostLiveChat>div:nth-of-type(2){max-height:20vh!important;overflow-y:auto!important;background:transparent!important}
