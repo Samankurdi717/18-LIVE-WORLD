@@ -2797,7 +2797,7 @@ function pauseHaloFeedVideosForLive(){
 async function renderHaloLiveHostBar(stage,hostId){
  const old=stage.querySelector("#haloLiveHostBar");if(old)old.remove();
  const bar=document.createElement("div");bar.id="haloLiveHostBar";
- bar.style.cssText="position:absolute;top:12px;left:12px;right:12px;z-index:100;display:flex;align-items:center;gap:9px;pointer-events:auto;max-width:calc(100% - 24px);";
+ bar.style.cssText="position:absolute;top:12px;left:12px;right:12px;z-index:99999;display:flex;align-items:center;gap:9px;pointer-events:auto;max-width:calc(100% - 24px);";
  const avatar=document.createElement("img");avatar.alt="وێنەی پرۆفایل";avatar.style.cssText="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid white;background:#333;box-shadow:0 2px 8px #0008;";
  avatar.src="";avatar.onerror=()=>{avatar.style.display="none";};
  const name=document.createElement("strong");name.style.cssText="color:white;font-size:14px;text-shadow:0 1px 5px #000;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
@@ -2946,7 +2946,9 @@ async function joinCall(){
   haloJoinStage="ڕێکخستنی بینەران";
   await setupHaloLivePresence(liveRow.id,hostViewerCount);
    haloJoinStage="کردنەوەی چاتی لایڤ";
-   await setupHaloLiveChat(channel,document.getElementById("liveHub"),document.querySelector("#liveHub .live-stage"),document.getElementById("status"),true);
+   const hostStage=document.querySelector("#liveHub .live-stage");
+  if(hostStage){hostStage.style.position="relative";await renderHaloLiveHostBar(hostStage,currentUser.id);}
+  await setupHaloLiveChat(channel,document.getElementById("liveHub"),hostStage,document.getElementById("status"),true);
   await setupHaloHostGuestManager(liveRow.id);
    await setupHaloPkInvites();
   document.getElementById("status").innerText="🔴 لایڤەکەت دەستی پێکرد!";
