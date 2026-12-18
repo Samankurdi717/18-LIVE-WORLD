@@ -2786,15 +2786,15 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
   availableGifts=catalog||[];
   giftSelect.innerHTML='<option value="">دیاری هەڵبژێرە...</option>'+availableGifts.map((g,i)=>'<option value="'+i+'">'+(g.gift_emoji||"🎁")+' '+g.gift_name+' — '+Number(g.coin_price||0).toLocaleString("en-US")+'</option>').join("");
   const giftGallery=document.createElement("div");
-  giftGallery.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:210px;overflow-y:auto;overflow-x:hidden;padding:4px 1px;pointer-events:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;";
+  giftGallery.style.cssText="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:38vh;overflow-y:auto;overflow-x:hidden;padding:6px 2px;pointer-events:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;align-content:start;";
   availableGifts.forEach((g,i)=>{
    const card=document.createElement("button");card.type="button";
-   card.style.cssText="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:7px 3px;margin:0;border:1px solid #f5c96a45;border-radius:9px;background:#080914;color:white;";
-   const visual=document.createElement("div");visual.style.cssText="width:62px;height:62px;display:flex;align-items:center;justify-content:center;font-size:34px;";
+   card.style.cssText="display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:0;min-height:112px;padding:7px 3px;margin:0;border:1px solid #f5c96a45;border-radius:12px;background:linear-gradient(160deg,#242033,#090914 75%);color:white;box-shadow:0 2px 8px #0005;";
+   const visual=document.createElement("div");visual.style.cssText="width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:30px;flex:0 0 54px;";
    if(g.image_url){const img=document.createElement("img");img.src=g.image_url;img.alt=g.gift_name;img.loading="lazy";img.style.cssText="width:100%;height:100%;object-fit:contain;";img.onerror=()=>{img.remove();visual.textContent=g.gift_emoji||"🎁";};visual.append(img);}
    else visual.textContent=g.gift_emoji||"🎁";
-   const name=document.createElement("span");name.textContent=g.gift_name;name.style.cssText="font-size:11px;text-align:center;line-height:1.3;";
-   const price=document.createElement("span");price.textContent=Number(g.coin_price||0).toLocaleString("en-US")+" 🪙";price.style.cssText="font-size:10px;color:#f5c96a;";
+   const name=document.createElement("span");name.textContent=g.gift_name;name.style.cssText="font-size:10px;text-align:center;line-height:1.25;min-height:25px;display:flex;align-items:center;justify-content:center;";
+   const price=document.createElement("span");price.textContent=Number(g.coin_price||0).toLocaleString("en-US")+" 🪙";price.style.cssText="font-size:10px;color:#f5c96a;font-weight:700;";
    card.append(visual,name,price);
    card.addEventListener("click",()=>{if(hostIsViewer)return;giftSelect.value=String(i);giftGallery.querySelectorAll("button").forEach(b=>b.style.borderColor="#f5c96a45");card.style.borderColor="#f5c96a";});
    giftGallery.append(card);
