@@ -2326,12 +2326,12 @@ async function loadVideos(){
   ]):[{data:[],error:null},{data:[],error:null},{data:[],error:null}];
   if(profilesResult.error)throw profilesResult.error;if(followingResult.error)throw followingResult.error;if(savesResult.error)throw savesResult.error;
   if(requestVersion!==haloFeedLoadVersion)return;
-  // Keep only the newest published video per account in the main feed, and remove repeated storage files.
+  // Keep every published video; remove only repeated copies of the exact same storage file.
   const uniqueVideoPaths=new Set();
-  const uniqueVideoAuthors=new Set();
   data=(data||[]).slice().sort((a,b)=>new Date(b.published_at||b.created_at||0)-new Date(a.published_at||a.created_at||0)).filter(v=>{
-   if(!v.user_id||!v.storage_path||uniqueVideoPaths.has(v.storage_path)||uniqueVideoAuthors.has(v.user_id))return false;
-   uniqueVideoPaths.add(v.storage_path);uniqueVideoAuthors.add(v.user_id);return true;
+   if(!v.storage_path||uniqueVideoPaths.has(v.storage_path))return false;
+   uniqueVideoPaths.add(v.storage_path);
+   return true;
   });
   const profileMap=new Map((profilesResult.data||[]).map(p=>[p.id,p]));
   const followingSet=new Set((followingResult.data||[]).map(x=>x.following_id));
