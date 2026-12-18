@@ -2818,6 +2818,7 @@ async function leaveLiveViewer(){
 
  
 async function joinCall(){
+ let haloJoinStage='ئامادەکاری';
  pauseHaloFeedVideosForLive();
  if(!currentUser){alert("سەرەتا بچۆ ژوورەوە.");return;}
 
@@ -2825,10 +2826,13 @@ async function joinCall(){
  const channel="kh"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  document.getElementById("channel").value=channel;
  try{
+  haloJoinStage="بارکردنی Agora";
   const Agora=await ensureHaloAgoraSDK();
   document.getElementById("status").innerText="ئامادەکاری بۆ دەستپێکردنی لایڤ...";
+  haloJoinStage="پشکنینی لایڤی پێشوو";
   const {error:staleError}=await db.from("live_sessions").update({status:"ended",ended_at:new Date().toISOString()}).eq("user_id",currentUser.id).in("status",["live","starting"]);
   if(staleError)throw staleError;
+  haloJoinStage="دروستکردنی ژووری لایڤ";
   const {data:startingLive,error:startingLiveError}=await db.from("live_sessions").insert({user_id:currentUser.id,channel:channel,title:"لایڤ",status:"live"}).select("id").single();
   if(startingLiveError)throw startingLiveError;
   haloLiveSessionId=startingLive.id;
@@ -2845,22 +2849,28 @@ async function joinCall(){
   agoraClient.on("user-unpublished",(user)=>{const box=document.getElementById("remote-"+user.uid);if(box)box.remove();});
   agoraClient.on("user-left",(user)=>{const box=document.getElementById("remote-"+user.uid);if(box)box.remove();});
   const uid=Math.floor(Math.random()*1000000000)+1;
+  haloJoinStage="وەرگرتنی تۆکنی پەیوەندی";
   const sessionToken=await getHaloAccessToken();
   const response=await fetch(TOKEN_API+"?channel="+encodeURIComponent(channel)+"&uid="+uid+"&role=publisher",{headers:{Authorization:"Bearer "+sessionToken}});
   if(!response.ok){const apiError=await response.text();throw new Error("Token API HTTP "+response.status+": "+apiError.slice(0,180));}
   const tokenData=await response.json();const token=tokenData.token;
   if(!token)throw new Error("Token نەدۆزرایەوە.");
+  haloJoinStage="چوونە ژوورەوەی Agora";
   await agoraClient.join(AGORA_APP_ID,channel,token,uid);
   // Prefer the rear/environment camera when starting a host live.
+  haloJoinStage="کردنەوەی مایکرۆفۆن";
   const hostMicTrack=await Agora.createMicrophoneAudioTrack();
   let hostCameraTrack=null;
   try{
+   haloJoinStage="پشکنینی کامێرا";
    const availableCameras=await Agora.getCameras();
    const rearCamera=availableCameras.find(camera=>camera.facingMode==="environment"||/back|rear|environment|پشت/i.test(camera.label||""));
    if(rearCamera){
+    haloJoinStage="کردنەوەی کامێرای دواوە";
     hostCameraTrack=await Agora.createCameraVideoTrack({cameraId:rearCamera.deviceId,encoderConfig:"480p_1",optimizationMode:"motion"});
     currentCamera="environment";
    }else{
+    haloJoinStage="کردنەوەی کامێرا";
     hostCameraTrack=await Agora.createCameraVideoTrack({encoderConfig:"480p_1",optimizationMode:"motion"});
     currentCamera="user";
     document.getElementById("status").innerText="کامێرای دواوە دیاری نەکرا؛ کامێرای بەردەست بەکاردێت...";
@@ -2871,13 +2881,16 @@ async function joinCall(){
    throw new Error("کامێرا نەکرایەوە: "+cameraError.message);
   }
   localTracks=[hostMicTrack,hostCameraTrack];
+  haloJoinStage="پەخشکردنی ڤیدیۆ و دەنگ";
   await agoraClient.publish(localTracks);localTracks[1].play("local");
   const {error:activateLiveError}=await db.from("live_sessions").update({status:"live",started_at:new Date().toISOString()}).eq("id",haloLiveSessionId).eq("user_id",currentUser.id);
   if(activateLiveError)throw activateLiveError;
   const liveRow={id:haloLiveSessionId};
   let hostViewerCount=document.getElementById("haloHostViewerCount");
   if(!hostViewerCount){hostViewerCount=document.createElement("span");hostViewerCount.id="haloHostViewerCount";hostViewerCount.style.cssText="display:inline-block;margin:0 8px;color:#f5c96a;font-weight:bold;";document.getElementById("status").insertAdjacentElement("afterend",hostViewerCount);}
+  haloJoinStage="ڕێکخستنی بینەران";
   await setupHaloLivePresence(liveRow.id,hostViewerCount);
+   haloJoinStage="کردنەوەی چاتی لایڤ";
    await setupHaloLiveChat(channel,document.getElementById("liveHub"),document.querySelector("#liveHub .live-stage"),document.getElementById("status"),true);
   await setupHaloHostGuestManager(liveRow.id);
    await setupHaloPkInvites();
@@ -2887,7 +2900,7 @@ async function joinCall(){
   if(localTracks.length){localTracks.forEach(track=>{try{track.stop();track.close();}catch(_){}});localTracks=[];}
   if(agoraClient){try{await agoraClient.leave();}catch(_){}agoraClient=null;}
   document.getElementById("local").innerHTML="";document.getElementById("remote").innerHTML="";
-  document.getElementById("status").innerText="هەڵەی لایڤ: "+e.message;
+  document.getElementById("status").innerText="هەڵە لە "+haloJoinStage+": "+e.message;
  }
 }
  
