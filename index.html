@@ -2736,12 +2736,12 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
   const h=document.createElement("div");h.textContent="❤️";h.style.cssText="position:absolute;z-index:99999;left:"+ (18+Math.random()*58)+"%;bottom:18px;font-size:"+(26+Math.random()*22)+"px;pointer-events:none;filter:drop-shadow(0 2px 5px #0008);animation:haloHeartFloat 2.2s ease-out forwards;";target.append(h);setTimeout(()=>h.remove(),2300);
  }
  let liveGiftTotal=0;
- const giftCounter=document.createElement("span");giftCounter.textContent="🎁 0";giftCounter.style.cssText="position:absolute;top:auto;bottom:18px;left:12px;z-index:99998;padding:5px 9px;border-radius:18px;background:#111c;color:#ffd66b;font-size:12px;font-weight:bold;border:1px solid #ffd66b66;pointer-events:none;";
+ const giftCounter=document.createElement("span");giftCounter.textContent="🎁 0";giftCounter.style.cssText="display:none;position:absolute;top:auto;bottom:18px;left:12px;z-index:99998;padding:5px 9px;border-radius:18px;background:#111c;color:#ffd66b;font-size:12px;font-weight:bold;border:1px solid #ffd66b66;pointer-events:none;";
  if(stage){if(getComputedStyle(stage).position==="static")stage.style.position="relative";stage.appendChild(giftCounter);}
  function floatLiveGift(emoji,sender){
   const target=stage||card;if(!target)return;
   if(getComputedStyle(target).position==="static")target.style.position="relative";
-  liveGiftTotal++;giftCounter.textContent="🎁 "+liveGiftTotal;
+  liveGiftTotal++;giftCounter.textContent="🎁 "+liveGiftTotal;giftCounter.style.display="inline-flex";
   const wrap=document.createElement("div");wrap.style.cssText="position:absolute;z-index:100000;left:"+(20+Math.random()*48)+"%;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;animation:haloGiftFloat 3s ease-out forwards;filter:drop-shadow(0 3px 8px #000b);";
   const icon=document.createElement("div");icon.textContent=emoji||"🎁";icon.style.cssText="font-size:clamp(48px,15vw,76px);line-height:1;";
   const label=document.createElement("div");label.textContent=(sender||"بینەر")+" دیاری نارد";label.style.cssText="font-size:12px;font-weight:bold;color:#ffe39a;background:#111d;padding:4px 9px;border-radius:14px;white-space:nowrap;";
@@ -2775,7 +2775,7 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
   else{
    availableGifts=catalog||[];
    giftSelect.innerHTML='<option value="">دیاری هەڵبژێرە...</option>'+availableGifts.map((g,i)=>'<option value="'+i+'">'+g.gift_emoji+' '+g.gift_name+' — '+Number(g.coin_price).toLocaleString("en-US")+'</option>').join("");
-   if(!availableGifts.length){giftSelect.innerHTML='<option value="">هیچ دیارییەک نییە</option>';giftSend.disabled=true;}
+   if(!availableGifts.length){giftSelect.innerHTML='<option value="">هیچ دیارییەکی چالاک نییە</option>';giftWallet.textContent="🎁 هێشتا دیارییەکان زیاد نەکراون؛ پێویستە لە داتابەیس چالاک بکرێن.";giftSend.disabled=true;}
   }
   giftSend.addEventListener("click",async()=>{
    if(giftSelect.value===""){alert("سەرەتا دیارییەک هەڵبژێرە.");return;}
