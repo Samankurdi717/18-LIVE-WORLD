@@ -2630,13 +2630,13 @@ function setHaloPkHostStage(active){
 async function setupHaloHostGuestManager(sessionId){
  const status=document.getElementById("status");if(!sessionId||!status)return;
  let panel=document.getElementById("haloHostGuestPanel");
- if(!panel){panel=document.createElement("section");panel.id="haloHostGuestPanel";panel.style.cssText="margin:10px 0;padding:10px;background:#111321;color:white;border:1px solid #ffffff20;border-radius:12px;";panel.innerHTML="<strong>🎙️ داواکارییەکانی سەکۆی میوان (٦ شوێن)</strong><div id='haloHostGuestList' style='display:grid;gap:7px;margin-top:8px'></div>";status.insertAdjacentElement("afterend",panel);}
+ if(!panel){panel=document.createElement("section");panel.id="haloHostGuestPanel";panel.style.cssText="margin:10px 0;padding:10px;background:#111321;color:white;border:1px solid #ffffff20;border-radius:12px;";panel.innerHTML="<div style='display:flex;justify-content:space-between;align-items:center;gap:8px;'><strong>🎙️ سەکۆی میوان</strong><strong id='haloHostGuestCount' style='color:#f5c96a;'>0 / 6 شوێن</strong></div><div style='height:6px;background:#ffffff20;border-radius:99px;overflow:hidden;margin-top:8px;'><div id='haloHostGuestProgress' style='height:100%;width:0%;background:linear-gradient(90deg,#f5c96a,#39d5e8);transition:width .3s;'></div></div><div id='haloHostGuestHint' style='font-size:11px;color:#bbb;margin-top:6px;'>تا ٦ میوان دەتوانن لەسەر سەکۆ بن.</div><div id='haloHostGuestList' style='display:grid;gap:7px;margin-top:8px'></div>";status.insertAdjacentElement("afterend",panel);}
  const list=panel.querySelector("#haloHostGuestList");
  async function refresh(){
   const {data,error}=await db.from("live_guest_requests").select("id,user_id,status,created_at").eq("live_session_id",sessionId).in("status",["pending","approved"]).order("created_at",{ascending:true});
   if(error){list.textContent="هەڵە: "+error.message;return;}
   list.innerHTML="";
-  const rows=data||[];setHaloPkHostStage(!!(haloPkBattleId&&rows.some(x=>x.status==="approved")));const ids=[...new Set(rows.map(x=>x.user_id))];let names=new Map();
+  const rows=data||[];const approvedCount=rows.filter(x=>x.status==="approved").length;const pendingCount=rows.filter(x=>x.status==="pending").length;const countLabel=panel.querySelector("#haloHostGuestCount"),progress=panel.querySelector("#haloHostGuestProgress"),hint=panel.querySelector("#haloHostGuestHint");if(countLabel)countLabel.textContent=approvedCount+" / 6 شوێن";if(progress)progress.style.width=Math.min(100,approvedCount/6*100)+"%";if(hint)hint.textContent=approvedCount>=6?"⛔ هەموو شوێنەکان پڕن؛ پێش پەسەندکردنی میوانی نوێ، شوێنێک بەتاڵ بکەرەوە.":pendingCount?pendingCount+" داواکاری چاوەڕوانە؛ "+(6-approvedCount)+" شوێنی بەردەست.":(6-approvedCount)+" شوێنی بەردەستە.";setHaloPkHostStage(!!(haloPkBattleId&&approvedCount>0));const ids=[...new Set(rows.map(x=>x.user_id))];let names=new Map();
   if(ids.length){const p=await db.from("profiles").select("id,display_name").in("id",ids);if(!p.error)names=new Map((p.data||[]).map(x=>[x.id,x.display_name||"ئەندام"]));}
   if(!rows.length){list.textContent="هێشتا داواکارییەک نییە.";return;}
   rows.forEach(row=>{
@@ -2645,7 +2645,7 @@ async function setupHaloHostGuestManager(sessionId){
    item.append(name);
    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:5px;flex-wrap:wrap;";
    const act=(label,next,color)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="margin:0;padding:6px 9px;background:"+color+";font-size:11px;";b.onclick=async()=>{b.disabled=true;const {error}=await db.from("live_guest_requests").update({status:next,updated_at:new Date().toISOString()}).eq("id",row.id);if(error){alert("گۆڕینی دۆخی میوان سەرکەوتوو نەبوو: "+error.message);b.disabled=false;}else await refresh();};actions.append(b);};
-   if(row.status==="pending"){act("پەسەند", "approved","#176b45");act("ڕەتکردنەوە","declined","#8b3030");}
+   if(row.status==="pending"){act("پەسەند", "approved","#176b45");if(approvedCount>=6){actions.lastChild.disabled=true;actions.lastChild.title="هەموو ٦ شوێنەکان پڕن";actions.lastChild.style.opacity=".45";}act("ڕەتکردنەوە","declined","#8b3030");}
    else{act("لایبردن","removed","#8b3030");}
    item.append(actions);list.append(item);
   });
@@ -2953,7 +2953,7 @@ async function joinLiveViewer(channel,title,inlineCard){
   if(liveRowError)throw liveRowError;
   if(liveRow?.user_id)await renderHaloLiveHostBar(stage,liveRow.user_id);
   status.textContent="🔴 لە هەمان فیددا لایڤ دەبینیت";await setupHaloLiveChat(channel,panel,stage,status);
-  const guestButton=document.createElement("button");guestButton.id="haloGuestSeatButton";guestButton.type="button";guestButton.textContent="🎙️ داوای چوونە سەر سەکۆ";guestButton.style.cssText="margin:6px 10px;padding:9px 12px;background:#8b6b24;color:white;";
+  const guestButton=document.createElement("button");guestButton.id="haloGuestSeatButton";guestButton.type="button";guestButton.textContent="🎙️ داوای شوێنی میوان";guestButton.style.cssText="margin:6px 10px;padding:9px 12px;background:#8b6b24;color:white;border-radius:12px;font-weight:700;";
   guestButton.onclick=()=>requestHaloGuestSeat(status,guestButton);status.insertAdjacentElement("afterend",guestButton);
  }catch(e){status.textContent="هەڵە لە پەیوەندی: "+e.message;if(haloViewerClient){try{await haloViewerClient.leave();}catch(_){}haloViewerClient=null;}}
 }
