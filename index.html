@@ -1828,8 +1828,11 @@ async function openProfileFeature(key){
    const shopNote=document.createElement('p');shopNote.className='small';shopNote.textContent='کڕین لە ٥,٠٠٠ دینارەوە دەست پێ دەکات؛ پاکێجی گەورەتر ئۆڤەری کۆینی زیاتر دەدات.';
    const packGrid=document.createElement('div');packGrid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0';
    const packStatus=document.createElement('p');packStatus.className='small';packStatus.textContent='پاکێجەکان بار دەکرێن...';
-   const shopPending=document.createElement('p');shopPending.className='small';shopPending.textContent='⏳ پیشاندانی پاکێجەکان چالاکە؛ کڕینی ڕاستەقینە تا بەستنەوەی دەروازەی پارەدان و پشتڕاستکردنەوەی پارەدان ناچالاکە.';
-   shopPanel.append(shopTitle,shopNote,packStatus,packGrid,shopPending);content.append(shopPanel);
+   const paymentLabel=document.createElement('label');paymentLabel.className='small';paymentLabel.textContent='شێوازی پارەدان هەڵبژێرە';
+   const paymentMethod=document.createElement('select');paymentMethod.style.cssText='width:100%;padding:11px;margin:6px 0 10px;border-radius:10px;background:var(--card);color:var(--text);border:1px solid var(--line)';
+   [['local_iq','پارەدانی ناوخۆیی (IQ)'],['international_card','کارتی نێودەوڵەتی']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;paymentMethod.append(option);});
+   const shopPending=document.createElement('p');shopPending.className='small';shopPending.textContent='⏳ داواکاری تۆمار دەکرێت بە دۆخی چاوەڕوانی. ئەمە پارەدان نییە؛ کۆین تەنها دوای پشتڕاستکردنەوەی پارەدان لەلایەن ئەدمین زیاد دەکرێت.';
+   shopPanel.append(shopTitle,shopNote,paymentLabel,paymentMethod,packStatus,packGrid,shopPending);content.append(shopPanel);
    const loadCoinPackages=async()=>{
     packGrid.replaceChildren();packStatus.textContent='پاکێجەکان بار دەکرێن...';
     try{
@@ -1844,7 +1847,20 @@ async function openProfileFeature(key){
       const coins=document.createElement('strong');coins.style.cssText='display:block;color:#f5c96a;font-size:15px';coins.textContent=totalCoins.toLocaleString('en-US')+' 🪙';
       const price=document.createElement('span');price.style.cssText='display:block;margin-top:3px;font-size:12px;font-weight:700';price.textContent=Number(pack.price_iqd).toLocaleString('en-US')+' د.ع';
       const label=document.createElement('span');label.className='small';label.textContent=Number(pack.bonus_coins||0)>0?'🎁 ئۆڤەر '+Number(pack.bonus_coins).toLocaleString('en-US')+' کۆین':'پاکێجی بنەڕەتی';
-      card.append(coins,price,label);packGrid.append(card);
+      const requestButton=document.createElement('button');requestButton.type='button';requestButton.className='dark';requestButton.style.cssText='width:100%;margin-top:8px;padding:8px 5px;font-size:12px';requestButton.textContent='داواکردنی ئەم پاکێجە';
+      requestButton.addEventListener('click',async()=>{
+       requestButton.disabled=true;shopPending.textContent='⏳ داواکارییەکەت تۆمار دەکرێت...';
+       try{
+        const {data:created,error:requestError}=await db.from('halo_coin_purchase_requests').insert({user_id:currentUser.id,package_id:pack.id,payment_method:paymentMethod.value,status:'pending'}).select('id').single();
+        if(requestError)throw requestError;
+        shopPending.textContent='✅ داواکاری کۆینەکەت بە سەرکەوتوویی تۆمار کرا؛ ژمارەی داواکاری: '+String(created.id)+'. دۆخ: چاوەڕوانی پشتڕاستکردنەوەی پارەدان.';
+        requestButton.textContent='داواکاری تۆمار کرا';
+       }catch(e){
+        shopPending.textContent='❌ نەتوانرا داواکاری تۆمار بکرێت: '+String(e.message||e);
+        requestButton.disabled=false;
+       }
+      });
+      card.append(coins,price,label,requestButton);packGrid.append(card);
      });
     }catch(e){packStatus.textContent='نەتوانرا پاکێجەکان بار بکرێن: '+String(e.message||e);}
    };
@@ -1905,7 +1921,7 @@ async function openProfileFeature(key){
     }catch(e){historyStatus.textContent='نەتوانرا مێژووی درهەم بار بکرێت: '+String(e.message||e);}
    };
    await loadLedger();
-   const info=document.createElement('p');info.className='small';info.style.cssText='margin:10px 2px 0;opacity:.75';info.textContent='پارەدان و گواستنەوەی درهەم هێشتا چالاک نییە.';
+   const info=document.createElement('p');info.className='small';info.style.cssText='margin:10px 2px 0;opacity:.75';info.textContent='تۆمارکردنی داواکاری کڕین چالاکە؛ پارەدان بە شێوەی ئۆنلاین هێشتا بەستراو نییە و کۆین بە شێوەی خۆکار زیاد ناکرێت.';
    content.append(info);
   }
  }else if(key==='offline'){
