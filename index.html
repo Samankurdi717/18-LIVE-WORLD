@@ -2513,11 +2513,16 @@ async function loadVideos(){
    const v=entry.target.querySelector("video");if(!v)return;
    if(entry.isIntersecting&&entry.intersectionRatio>=0.65){
     if(!v.src&&v.dataset.src){v.src=v.dataset.src;v.load();}
-    // Automatically play the video currently in view; mobile autoplay starts muted.
-    v.muted=true;
+    // Try audible autoplay first. If the browser blocks sound autoplay, retry muted.
+    v.muted=false;
     const playAttempt=v.play();
     if(playAttempt&&typeof playAttempt.catch==="function"){
-     playAttempt.catch(error=>{console.warn("Automatic feed playback was blocked:",error);});
+     playAttempt.catch(error=>{
+      console.warn("Audible autoplay was blocked; retrying muted:",error);
+      v.muted=true;
+      const mutedAttempt=v.play();
+      if(mutedAttempt&&typeof mutedAttempt.catch==="function")mutedAttempt.catch(mutedError=>console.warn("Muted autoplay was blocked:",mutedError));
+     });
     }
    }else{
     v.pause();
