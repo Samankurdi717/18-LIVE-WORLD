@@ -1819,19 +1819,14 @@ async function openProfileFeature(key){
    const amount=document.createElement('div');amount.style.cssText='font-size:30px;font-weight:800;color:var(--gold);margin:10px 0';amount.textContent='⏳ ...';
    const unit=document.createElement('p');unit.className='small';unit.textContent='درهەمی مەجازی';
    walletPanel.append(label,amount,unit);content.append(walletPanel);
-   const levelPanel=document.createElement('div');levelPanel.style.cssText='margin-top:12px;padding:15px;border:1px solid rgba(245,201,106,.35);border-radius:15px;background:rgba(255,255,255,.035)';
-   const levelTitle=document.createElement('div');levelTitle.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;color:#f5c96a';
-   const levelName=document.createElement('span');levelName.textContent='🏆 ئاستی یاریزان';
-   const levelValue=document.createElement('strong');levelValue.textContent='1 / 500';
-   levelTitle.append(levelName,levelValue);
-   const levelTrack=document.createElement('div');levelTrack.style.cssText='height:9px;margin:12px 0 8px;border-radius:20px;background:#343344;overflow:hidden';
-   const levelFill=document.createElement('div');levelFill.style.cssText='width:0%;height:100%;background:linear-gradient(90deg,#f5c96a,#8b5cf6);border-radius:20px';levelTrack.append(levelFill);
-   const levelNote=document.createElement('p');levelNote.className='small';levelNote.textContent='XP: 0 — بۆ ئاستی داهاتوو 100 XP پێویستە.';
-   levelPanel.append(levelTitle,levelTrack,levelNote);content.append(levelPanel);
+   const levelPanel=document.createElement('div');levelPanel.style.cssText='margin:8px 0 12px;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.025);display:flex;align-items:center;justify-content:space-between;gap:8px';
+   const levelName=document.createElement('span');levelName.className='small';levelName.textContent='🏆 ئاستی یاریزان';
+   const levelValue=document.createElement('strong');levelValue.style.cssText='color:#f5c96a;font-size:14px';levelValue.textContent='1 / 500';
+   levelPanel.append(levelName,levelValue);content.append(levelPanel);
    const shopPanel=document.createElement('div');shopPanel.style.cssText='margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.025)';
    const shopTitle=document.createElement('h4');shopTitle.style.cssText='margin:0 0 8px;color:#f5c96a';shopTitle.textContent='🛍️ فرۆشگای درهەم — پاکێجەکان';
    const shopNote=document.createElement('p');shopNote.className='small';shopNote.textContent='کڕین لە ٥,٠٠٠ دینارەوە دەست پێ دەکات؛ پاکێجی گەورەتر ئۆڤەری کۆینی زیاتر دەدات.';
-   const packGrid=document.createElement('div');packGrid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:12px 0';
+   const packGrid=document.createElement('div');packGrid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0';
    const packStatus=document.createElement('p');packStatus.className='small';packStatus.textContent='پاکێجەکان بار دەکرێن...';
    const shopPending=document.createElement('p');shopPending.className='small';shopPending.textContent='⏳ پیشاندانی پاکێجەکان چالاکە؛ کڕینی ڕاستەقینە تا بەستنەوەی دەروازەی پارەدان و پشتڕاستکردنەوەی پارەدان ناچالاکە.';
    shopPanel.append(shopTitle,shopNote,packStatus,packGrid,shopPending);content.append(shopPanel);
@@ -1844,10 +1839,10 @@ async function openProfileFeature(key){
      packStatus.textContent=packages.length+' پاکێجی چالاک';
      packages.forEach((pack,i)=>{
       const card=document.createElement('div');const featured=Number(pack.price_iqd)>=50000;
-      card.style.cssText='padding:11px 8px;border:1px solid '+(featured?'#f5c96a':'var(--line)')+';border-radius:12px;text-align:center;background:'+(featured?'rgba(245,201,106,.09)':'rgba(255,255,255,.025)');
+      card.style.cssText='padding:9px 7px;border:1px solid '+(featured?'#f5c96a':'var(--line)')+';border-radius:12px;text-align:center;background:'+(featured?'rgba(245,201,106,.09)':'rgba(255,255,255,.025)');
       const totalCoins=Number(pack.coins||0)+Number(pack.bonus_coins||0);
-      const coins=document.createElement('strong');coins.style.cssText='display:block;color:#f5c96a;font-size:17px';coins.textContent=totalCoins.toLocaleString('en-US')+' 🪙';
-      const price=document.createElement('span');price.style.cssText='display:block;margin-top:5px;font-size:13px;font-weight:700';price.textContent=Number(pack.price_iqd).toLocaleString('en-US')+' د.ع';
+      const coins=document.createElement('strong');coins.style.cssText='display:block;color:#f5c96a;font-size:15px';coins.textContent=totalCoins.toLocaleString('en-US')+' 🪙';
+      const price=document.createElement('span');price.style.cssText='display:block;margin-top:3px;font-size:12px;font-weight:700';price.textContent=Number(pack.price_iqd).toLocaleString('en-US')+' د.ع';
       const label=document.createElement('span');label.className='small';label.textContent=Number(pack.bonus_coins||0)>0?'🎁 ئۆڤەر '+Number(pack.bonus_coins).toLocaleString('en-US')+' کۆین':'پاکێجی بنەڕەتی';
       card.append(coins,price,label);packGrid.append(card);
      });
@@ -1859,13 +1854,13 @@ async function openProfileFeature(key){
    const loadWallet=async()=>{
     refresh.disabled=true;status.textContent='باڵانس بار دەکرێت...';
     try{
-     const {data:wallet,error}=await db.from('halo_wallets').select('balance,xp,level').eq('user_id',currentUser.id).maybeSingle();
+     const {data:wallet,error}=await db.from('halo_wallets').select('balance,level').eq('user_id',currentUser.id).maybeSingle();
      if(error)throw error;
      const value=Number(wallet?.balance||0);
      if(!Number.isFinite(value))throw new Error('نرخی باڵانس دروست نییە.');
      amount.textContent=value.toLocaleString('en-US');
-     const xp=Math.max(0,Number(wallet?.xp||0));const level=Math.min(500,Math.max(1,Number(wallet?.level||1)));const currentFloor=(level-1)*(level-1)*100;const nextFloor=level*level*100;const progress=level>=500?100:Math.max(0,Math.min(100,((xp-currentFloor)/(nextFloor-currentFloor))*100));
-     levelValue.textContent=level.toLocaleString('en-US')+' / 500';levelFill.style.width=progress+'%';levelNote.textContent='XP: '+xp.toLocaleString('en-US')+' — '+(level>=500?'گەیشتیتە بەرزترین ئاست!':'تا ئاستی '+(level+1)+'، '+Math.max(0,nextFloor-xp).toLocaleString('en-US')+' XP ماوە.');
+     const level=Math.min(500,Math.max(1,Number(wallet?.level||1)));
+     levelValue.textContent=level.toLocaleString('en-US')+' / 500';
      status.textContent=wallet?'باڵانس و ئاستی هەژمارەکەت بە سەرکەوتوویی خوێندرایەوە.':'هێشتا وۆڵێتێک بۆ ئەم هەژمارە دروست نەکراوە؛ باڵانس 0 پیشان دەدرێت.';
     }catch(e){
      amount.textContent='—';
@@ -1874,11 +1869,11 @@ async function openProfileFeature(key){
    };
    refresh.addEventListener('click',loadWallet);
    await loadWallet();
-   const historyPanel=document.createElement('section');
-   historyPanel.style.cssText='margin-top:16px;padding:13px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)';
-   const historyTitle=document.createElement('h4');
+   const historyPanel=document.createElement('details');
+   historyPanel.style.cssText='margin-top:12px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)';
+   const historyTitle=document.createElement('summary');
    historyTitle.textContent='📜 مێژووی جووڵەی درهەم';
-   historyTitle.style.cssText='color:var(--gold);margin:0 0 10px';
+   historyTitle.style.cssText='color:var(--gold);font-weight:800;cursor:pointer';
    const historyList=document.createElement('div');
    historyList.style.cssText='display:grid;gap:9px';
    const historyStatus=document.createElement('p');
@@ -1910,7 +1905,7 @@ async function openProfileFeature(key){
     }catch(e){historyStatus.textContent='نەتوانرا مێژووی درهەم بار بکرێت: '+String(e.message||e);}
    };
    await loadLedger();
-   const info=document.createElement('p');info.className='small';info.style.marginTop='14px';info.textContent='درهەم دراوی مەجازی ناو KURD HALO ـە. دەتوانرێت بە ڕێگای پارەدانی یاسایی و پشتڕاستکراو بکڕدرێت، بەڵام نابێت بە پارەی ڕاستەقینە بگۆڕدرێتەوە یان بۆ دەرەوە بگوازرێتەوە. پاداشتی بردنەوەش تەنها لە دوای چالاککردنی سیستەمی یاری و دژە-فێڵ دەدرێت.';
+   const info=document.createElement('p');info.className='small';info.style.cssText='margin:10px 2px 0;opacity:.75';info.textContent='پارەدان و گواستنەوەی درهەم هێشتا چالاک نییە.';
    content.append(info);
   }
  }else if(key==='offline'){
