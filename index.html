@@ -1755,6 +1755,8 @@ async function openProfileFeature(key){
  const title=document.createElement('h3');title.textContent=titles[key]||'KURD HALO';
  const intro=document.createElement('p');intro.className='small';intro.textContent=descriptions[key]||'';
  content.append(title,intro);
+ // Open the feature sheet immediately; async database checks must not block the UI.
+ document.getElementById('profileFeatureModal').classList.remove('hidden');
  const addLine=(label,value)=>{const row=document.createElement('div');row.className='feature-stat-row';const a=document.createElement('span');a.textContent=label;const b=document.createElement('strong');b.textContent=String(value);row.append(a,b);content.append(row);};
  if(key==='minis'){
   const minisStatus=document.createElement('p');minisStatus.className='small';minisStatus.textContent='ڤیدیۆ کورتەکان بار دەکرێن...';content.append(minisStatus);
