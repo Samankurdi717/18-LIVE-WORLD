@@ -1799,19 +1799,47 @@ async function openProfileFeature(key){
    const result=await db.from('halo_coin_purchase_requests').select('id,user_id,package_id,payment_method,status,created_at').order('created_at',{ascending:false}).limit(100);
    if(result.error)throw result.error;
    const requests=result.data||[];
+   const packageIds=[...new Set(requests.map(r=>r.package_id))];
+   let packageMap={};
+   if(packageIds.length){
+    const packages=await db.from('halo_coin_packages').select('id,price_iqd,coins,bonus_coins').in('id',packageIds);
+    if(packages.error)throw packages.error;
+    (packages.data||[]).forEach(p=>packageMap[p.id]=p);
+   }
    adminStatus.textContent='📋 '+requests.length+' داواکاریی کڕین (نوێترین ١٠٠ دانە)';
    if(!requests.length){adminStatus.textContent='هێشتا هیچ داواکارییەک نییە.';return;}
    requests.forEach(request=>{
     const card=document.createElement('div');card.style.cssText='padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:grid;gap:6px';
     const id=document.createElement('strong');id.textContent='داواکاری #'+String(request.id);
     const user=document.createElement('span');user.className='small';user.textContent='User ID: '+request.user_id;
-    const pack=document.createElement('span');pack.className='small';pack.textContent='پاکێج: '+request.package_id;
+    const pack=document.createElement('span');pack.className='small';const pkg=packageMap[request.package_id];pack.textContent='پاکێج: '+request.package_id+(pkg?' · '+pkg.price_iqd.toLocaleString()+' دینار · '+(pkg.coins+pkg.bonus_coins)+' کۆین':'');
     const method=document.createElement('span');method.className='small';method.textContent='شێوازی پارەدان: '+(request.payment_method==='local_iq'?'پارەدانی ناوخۆیی':'کارتی نێودەوڵەتی');
     const status=document.createElement('strong');status.style.color=request.status==='pending'?'#f5c96a':(request.status==='paid'?'#67d391':'#ff8a8a');status.textContent='دۆخ: '+({pending:'چاوەڕوان',paid:'پارەدراو',rejected:'ڕەتکراوە'}[request.status]||request.status);
     const date=document.createElement('span');date.className='small';date.textContent=new Date(request.created_at).toLocaleString();
-    card.append(id,user,pack,method,status,date);adminList.append(card);
+    card.append(id,user,pack,method,status,date);
+    if(request.status==='pending'&&request.payment_method==='local_iq'&&pkg){
+     const approve=document.createElement('button');approve.type='button';approve.textContent='✅ پشتڕاستکردنەوە و زیادکردنی کۆین';
+     approve.addEventListener('click',async()=>{
+      if(!confirm('تەنها ئەگەر پارەکە بە ڕاستی گەیشتووە، بەردەوام بە. بڕی پارە و کۆینەکان: '+pkg.price_iqd.toLocaleString()+' دینار / '+(pkg.coins+pkg.bonus_coins)+' کۆین.'))return;
+      const amountText=prompt('بڕی پارەی وەرگیراو بە دیناری عێراقی بنووسە:',String(pkg.price_iqd));
+      if(amountText===null)return;
+      const amount=Number(String(amountText).replace(/[٬,\s]/g,''));
+      if(!Number.isSafeInteger(amount)||amount!==pkg.price_iqd){alert('بڕی پارەکە لەگەڵ نرخی پاکێج ناگونجێت.');return;}
+      approve.disabled=true;approve.textContent='⏳ پەسەندکردن...';
+      try{
+       const credited=await db.rpc('approve_halo_coin_purchase',{p_request_id:request.id,p_confirmed_amount_iqd:amount});
+       if(credited.error)throw credited.error;
+       alert('✅ داواکاری پەسەندکرا و '+(credited.data?.coins_added||pkg.coins+pkg.bonus_coins)+' کۆین زیاد کرا.');
+       closeProfileFeature();openProfileFeature('admin');
+      }catch(err){alert('❌ پەسەندکردن سەرکەوتوو نەبوو: '+String(err.message||err));approve.disabled=false;approve.textContent='✅ پشتڕاستکردنەوە و زیادکردنی کۆین';}
+     });
+     card.append(approve);
+    }else if(request.status==='pending'&&request.payment_method!=='local_iq'){
+     const note=document.createElement('span');note.className='small';note.style.color='#f5c96a';note.textContent='پەسەندکردنی کارتی نێودەوڵەتی تا پشتڕاستکردنەوەی پارێزراوی دابینکەری پارەدان ناچالاکە.';card.append(note);
+    }
+    adminList.append(card);
    });
-   const warning=document.createElement('p');warning.className='small';warning.style.cssText='color:#f5c96a;margin-top:8px';warning.textContent='ئەم قۆناغە تەنها بینینی داواکارییەکانە. دوگمەی پشتڕاستکردنەوە تا دروستکردنی RPC ـی پارێزراو چالاک ناکرێت؛ هیچ کۆینێک بە دەستی بەکارهێنەر زیاد ناکرێت.';
+   const warning=document.createElement('p');warning.className='small';warning.style.cssText='color:#f5c96a;margin-top:8px';warning.textContent='ئاگاداری: تەنها دوای پشکنینی ڕاستەقینەی گەیشتنی پارە دوگمەی پەسەندکردن بەکاربهێنە. ئەم دوگمەیە بۆ پارەدانی ناوخۆییە؛ کارتی نێودەوڵەتی پێویستی بە پشتڕاستکردنەوەی دابینکەری پارەدان هەیە.';
    content.append(warning);
   }catch(e){adminStatus.textContent='❌ هەڵە لە بارکردنی بەشی ئەدمین: '+String(e.message||e);}
  }else if(key==='settings'){
