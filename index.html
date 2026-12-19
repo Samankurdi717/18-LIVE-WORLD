@@ -1927,14 +1927,13 @@ async function openProfileFeature(key){
    const loadWallet=async()=>{
     refresh.disabled=true;status.textContent='باڵانس بار دەکرێت...';
     try{
-     const {data:wallet,error}=await db.from('halo_wallets').select('balance,level').eq('user_id',currentUser.id).maybeSingle();
+     const {data:wallet,error}=await db.from('halo_wallets').select('balance').eq('user_id',currentUser.id).maybeSingle();
      if(error)throw error;
      const value=Number(wallet?.balance||0);
      if(!Number.isFinite(value))throw new Error('نرخی باڵانس دروست نییە.');
      amount.textContent=value.toLocaleString('en-US');
-     const level=Math.min(500,Math.max(1,Number(wallet?.level||1)));
-     levelValue.textContent=level.toLocaleString('en-US')+' / 500';
-     status.textContent=wallet?'باڵانس و ئاستی هەژمارەکەت بە سەرکەوتوویی خوێندرایەوە.':'هێشتا وۆڵێتێک بۆ ئەم هەژمارە دروست نەکراوە؛ باڵانس 0 پیشان دەدرێت.';
+     levelValue.textContent='1 / 500';
+     status.textContent=wallet?'باڵانسی هەژمارەکەت بە سەرکەوتوویی خوێندرایەوە.':'هێشتا وۆڵێتێک بۆ ئەم هەژمارە دروست نەکراوە؛ باڵانس 0 پیشان دەدرێت.';
     }catch(e){
      amount.textContent='—';
      status.textContent='نەتوانرا باڵانس بخوێندرێتەوە: '+String(e.message||e);
