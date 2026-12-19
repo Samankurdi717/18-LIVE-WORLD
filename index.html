@@ -2509,7 +2509,20 @@ async function loadVideos(){
   });
   if(window.kurdStarFeedObserver)window.kurdStarFeedObserver.disconnect();
   window.kurdStarFeedObserver=new IntersectionObserver(entries=>{
-   entries.forEach(entry=>{const v=entry.target.querySelector("video");if(!v)return;if(entry.isIntersecting&&entry.intersectionRatio>=0.65){if(!v.src&&v.dataset.src){v.src=v.dataset.src;v.load();}}else{v.pause();}});
+   entries.forEach(entry=>{
+   const v=entry.target.querySelector("video");if(!v)return;
+   if(entry.isIntersecting&&entry.intersectionRatio>=0.65){
+    if(!v.src&&v.dataset.src){v.src=v.dataset.src;v.load();}
+    // Automatically play the video currently in view; mobile autoplay starts muted.
+    v.muted=true;
+    const playAttempt=v.play();
+    if(playAttempt&&typeof playAttempt.catch==="function"){
+     playAttempt.catch(error=>{console.warn("Automatic feed playback was blocked:",error);});
+    }
+   }else{
+    v.pause();
+   }
+  });
   },{root:feed,threshold:[0,0.65,1]});
   updateFeedSoundButtons();
   feed.querySelectorAll(".feed-card").forEach(card=>window.kurdStarFeedObserver.observe(card));
