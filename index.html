@@ -2901,11 +2901,20 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
  function floatLiveGift(emoji,sender,imageUrl){
   const target=stage||card;if(!target)return;
   if(getComputedStyle(target).position==="static")target.style.position="relative";
+  if(!document.getElementById("haloGiftFxStyle")){
+   const style=document.createElement("style");style.id="haloGiftFxStyle";
+   style.textContent="@keyframes haloGiftRiseV2{0%{transform:translateY(24px) scale(.45);opacity:0}12%{opacity:1;transform:translateY(0) scale(1.08)}72%{opacity:1;transform:translateY(-34vh) scale(1)}100%{transform:translateY(-43vh) scale(.82);opacity:0}}@keyframes haloGiftPulseV2{0%,100%{transform:scale(.86);opacity:.45}50%{transform:scale(1.18);opacity:1}}@keyframes haloGiftSpinV2{to{transform:rotate(360deg)}}";
+   document.head.append(style);
+  }
   liveGiftTotal++;giftCounter.textContent="🎁 "+liveGiftTotal;giftCounter.style.display="inline-flex";
-  const wrap=document.createElement("div");wrap.style.cssText="position:absolute;z-index:100000;left:"+(20+Math.random()*48)+"%;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;animation:haloGiftFloat 3s ease-out forwards;filter:drop-shadow(0 3px 8px #000b);";
-  const icon=document.createElement("div");icon.style.cssText="width:clamp(76px,22vw,116px);height:clamp(76px,22vw,116px);display:flex;align-items:center;justify-content:center;";if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt="Live gift";img.style.cssText="width:100%;height:100%;object-fit:contain;";icon.append(img);}else{icon.textContent=emoji||"🎁";icon.style.fontSize="clamp(48px,15vw,76px)";}
-  const label=document.createElement("div");label.textContent=(sender||"بینەر")+" دیاری نارد";label.style.cssText="font-size:12px;font-weight:bold;color:#ffe39a;background:#111d;padding:4px 9px;border-radius:14px;white-space:nowrap;";
-  wrap.append(icon,label);target.append(wrap);setTimeout(()=>wrap.remove(),3100);
+  const wrap=document.createElement("div");wrap.style.cssText="position:absolute;z-index:100000;left:"+(18+Math.random()*52)+"%;bottom:14px;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none;animation:haloGiftRiseV2 3.4s cubic-bezier(.2,.75,.25,1) forwards;filter:drop-shadow(0 5px 14px #000d);";
+  const halo=document.createElement("div");halo.style.cssText="position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,#ffe7a866 0%,#f5c96a22 48%,transparent 72%);animation:haloGiftPulseV2 1s ease-in-out infinite;";
+  const ring=document.createElement("div");ring.style.cssText="position:absolute;inset:3px;border:2px solid #ffe39a99;border-radius:50%;animation:haloGiftSpinV2 4s linear infinite;";
+  const icon=document.createElement("div");icon.style.cssText="position:relative;width:clamp(82px,24vw,126px);height:clamp(82px,24vw,126px);display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,#3a2d4ddd,#111323dd 72%);border:1px solid #ffe39a99;box-shadow:0 0 24px #f5c96a77,inset 0 0 18px #f5c96a33;";
+  if(imageUrl){const img=document.createElement("img");img.src=imageUrl;img.alt="Live gift";img.style.cssText="width:82%;height:82%;object-fit:contain;";icon.append(img);}else{icon.textContent=emoji||"🎁";icon.style.fontSize="clamp(50px,16vw,82px)";}
+  icon.append(halo,ring);
+  const label=document.createElement("div");label.textContent=(sender||"بینەر")+" دیاری نارد";label.style.cssText="font-size:12px;font-weight:900;color:#fff1bf;background:linear-gradient(110deg,#21172beF,#090b18ed);border:1px solid #f5cf78aa;padding:5px 12px;border-radius:18px;white-space:nowrap;box-shadow:0 3px 12px #0009;";
+  wrap.append(icon,label);target.append(wrap);setTimeout(()=>wrap.remove(),3500);
  }
  heart.addEventListener("click",async()=>{
   heart.disabled=true;floatLiveHeart();
