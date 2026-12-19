@@ -2337,8 +2337,8 @@ async function searchUsers(){
 }
  
 // One global sound switch controls every feed video.
-let haloFeedSoundEnabled=true;
-try{const savedFeedSound=localStorage.getItem("haloFeedSoundEnabled");if(savedFeedSound!==null)haloFeedSoundEnabled=savedFeedSound==="true";}catch(e){}
+// Browsers block audible autoplay until the viewer makes a sound-control gesture.
+let haloFeedSoundEnabled=false;
 let haloFeedLoadVersion=0;
 function haloFeedIcon(name){
  const paths={
@@ -2598,11 +2598,15 @@ async function loadVideos(){
    const v=entry.target.querySelector("video");if(!v)return;
    if(entry.isIntersecting&&entry.intersectionRatio>=0.65){
     if(!v.src&&v.dataset.src){v.src=v.dataset.src;v.load();}
-    // Start feed videos muted; viewers can enable sound with the sound control.
-    v.muted=true;
+    // Respect the sound switch: muted autoplay by default, audible playback after the viewer enables sound.
+    v.muted=!haloFeedSoundEnabled;
     const playAttempt=v.play();
     if(playAttempt&&typeof playAttempt.catch==="function"){
-     playAttempt.catch(error=>console.warn("Muted autoplay was blocked:",error));
+     playAttempt.catch(error=>{
+      // If the browser blocks audible autoplay, keep the video playing silently.
+      if(!v.muted){v.muted=true;v.play().catch(()=>{});}
+      console.warn("Feed autoplay fallback:",error);
+     });
     }
    }else{
     v.pause();
