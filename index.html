@@ -4191,12 +4191,12 @@ function openLive(){
    profile?.classList.add('hidden');
    inbox?.classList.remove('active');
    home?.classList.remove('hidden');
-   if(search)search.hidden=false;
-   document.body.classList.add('halo-search-open');
+   if(search)search.hidden=true;
+   document.body.classList.remove('halo-search-open');
    setActiveNav('navFriends');
-   const input=document.getElementById('userSearchInput');
-   input?.scrollIntoView({behavior:'smooth',block:'center'});
-   setTimeout(()=>input?.focus(),180);
+   setFeedMode('following');
+   window.scrollTo({top:0,behavior:'instant'});
+   document.getElementById('feed')?.scrollTo?.({top:0,behavior:'instant'});
    return;
   }
 
