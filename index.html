@@ -2953,7 +2953,8 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
   giftSelect.innerHTML='<option value="">کێشە لە بارکردنی دیارییەکان</option>';
   giftSend.disabled=true;
  }else{
-  availableGifts=catalog||[];
+  const premiumGiftNames=new Set(["ئەژدیها","شێر","پڵنگ","ورچ","هەڵۆ","شەمەندەفەر"]);
+  availableGifts=(catalog||[]).filter(g=>premiumGiftNames.has((g.gift_name||"").trim()));
   giftSelect.innerHTML='<option value="">دیاری هەڵبژێرە...</option>'+availableGifts.map((g,i)=>'<option value="'+i+'">'+(g.gift_emoji||"🎁")+' '+g.gift_name+' — '+Number(g.coin_price||0).toLocaleString("en-US")+'</option>').join("");
   const giftGallery=document.createElement("div");
   giftGallery.style.cssText="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;overflow:visible;padding:6px 2px;pointer-events:auto;align-content:start;";
