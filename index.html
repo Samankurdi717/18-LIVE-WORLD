@@ -470,6 +470,14 @@ body.auth-required .bottom-nav{display:none!important}
  #unifiedHub>.feed-toolbar{display:none!important}
 }
 
+
+/* TikTok-style creator avatar and follow badge on the video action rail */
+#feed .feed-profile-action{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:48px;margin:0 0 3px;padding:0;background:transparent;border:0;box-shadow:none}
+#feed .feed-profile-avatar{width:37px;height:37px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 2px 10px #000b;background:#29233e}
+#feed .feed-profile-follow{position:absolute;right:1px;bottom:-1px;width:17px;height:17px;display:grid;place-items:center;margin:0;padding:0;border:1px solid #fff;border-radius:50%;background:#ff315d;color:#fff;font-size:13px;line-height:1;box-shadow:0 2px 7px #0009}
+#feed .feed-profile-follow.following{background:#20bfa2}
+#feed .feed-profile-action:active{transform:scale(.94)}
+
 /* KURD HALO — slightly raised and gently enlarged right-side video action rail */
 #feed .feed-actions{
   right:7px!important;left:auto!important;bottom:116px!important;
@@ -2449,6 +2457,20 @@ async function loadVideos(){
    const caption=document.createElement("p");caption.className="feed-caption";caption.textContent=item.caption||"ڤیدیۆی KURD HALO";
    const actions=document.createElement("div");actions.className="feed-actions";
     actions.style.setProperty("position","absolute","important");actions.style.setProperty("top","18vh","important");actions.style.setProperty("bottom","auto","important");actions.style.setProperty("right","5px","important");actions.style.setProperty("left","auto","important");actions.style.setProperty("z-index","20","important");
+   actions.style.setProperty("top","calc(18vh + 15px)","important");
+   const profileAction=document.createElement("div");profileAction.className="feed-profile-action";
+   const profileOpen=document.createElement("button");profileOpen.type="button";profileOpen.style.cssText="display:grid;place-items:center;width:37px;height:37px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;";
+   const profileAvatar=document.createElement("img");profileAvatar.className="feed-profile-avatar";profileAvatar.src=profile?.avatar_url||"https://placehold.co/80x80/29233e/ffffff?text=KH";profileAvatar.alt="پرۆفایل";
+   profileOpen.append(profileAvatar);profileOpen.setAttribute("aria-label","کردنەوەی پرۆفایل");
+   profileOpen.addEventListener("click",()=>openMemberProfile(item.user_id));
+   profileAction.append(profileOpen);
+   if(item.user_id!==currentUser.id){
+    const profileFollow=document.createElement("button");profileFollow.type="button";profileFollow.className="feed-profile-follow"+(followingSet.has(item.user_id)?" following":"");profileFollow.textContent=followingSet.has(item.user_id)?"✓":"+";
+    profileFollow.setAttribute("aria-label",followingSet.has(item.user_id)?"لابردنی شوێنکەوتن":"شوێنکەوتن");
+    profileFollow.addEventListener("click",async e=>{e.stopPropagation();await toggleFollow(item.user_id,profileFollow);const nowFollowing=profileFollow.classList.contains("following");profileFollow.textContent=nowFollowing?"✓":"+";profileFollow.classList.toggle("following",nowFollowing);});
+    profileAction.append(profileFollow);
+   }
+   actions.append(profileAction);
    const feedSoundToggle=document.createElement("button");feedSoundToggle.type="button";feedSoundToggle.className="feed-action feed-sound-toggle";feedSoundToggle.innerHTML="<b>"+haloFeedIcon(haloFeedSoundEnabled?"soundOn":"soundOff")+"</b><span>"+(haloFeedSoundEnabled?"داخستن":"کردنەوە")+"</span>";feedSoundToggle.setAttribute("aria-label",haloFeedSoundEnabled?"داخستنی دەنگ":"کردنەوەی دەنگ");feedSoundToggle.addEventListener("click",toggleAllFeedSound);actions.append(feedSoundToggle);
    if(item.sound_path){
     const soundButton=document.createElement("button");soundButton.type="button";soundButton.className="feed-action";soundButton.innerHTML="<b>🎵</b><span>گوێگرتن لە دەنگ</span>";
