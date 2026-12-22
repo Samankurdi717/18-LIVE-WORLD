@@ -2953,7 +2953,7 @@ async function setupHaloLiveChat(channel,card,stage,status,hostMode=false){
   giftSelect.innerHTML='<option value="">کێشە لە بارکردنی دیارییەکان</option>';
   giftSend.disabled=true;
  }else{
-  const premiumGiftNames=new Set(["ئەژدیها","شێر","پڵنگ","ورچ","هەڵۆ","شەمەندەفەر"]);
+  const premiumGiftNames=new Set(["شێر","بەچکەی شێر","پڵنگ","بەچکەی پڵنگ","ورچ","ڕێوی","دەستەسەر","ئەژدیها","هەڵۆ","گورگ","ئەسپ","پڵنگی ڕەش","ماری ئەژدیها","فیل","کەرکەدەن","شەمەندەفەر","ماتۆری سپۆرت","سەیارەی لوکس","فڕۆکەی جەنگی","هێلیکۆپتەر","کەشتیی تایبەت","دڵی کریستاڵی","گوڵی سوور","تاجی زێڕین","ئەڵماس","کۆشکی زێڕین","کۆمەڵێک پارەی زێڕ","جامی پاڵەوانی","ئەڵقەی ئەلماس","گۆی زێڕین"]);
   availableGifts=(catalog||[]).filter(g=>premiumGiftNames.has((g.gift_name||"").trim()));
   giftSelect.innerHTML='<option value="">دیاری هەڵبژێرە...</option>'+availableGifts.map((g,i)=>'<option value="'+i+'">'+(g.gift_emoji||"🎁")+' '+g.gift_name+' — '+Number(g.coin_price||0).toLocaleString("en-US")+'</option>').join("");
   const giftGallery=document.createElement("div");
